@@ -35,8 +35,21 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  subscriptionTier: {
+    type: String,
+    enum: ['free', 'basic', 'standard', 'premium', 'ultimate'],
+    default: 'free'
+  },
+  subscriptionExpiresAt: {
+    type: Date,
+    default: null
+  },
   verificationCode: {
     type: String,
+    select: false
+  },
+  verificationCodeExpires: {
+    type: Date,
     select: false
   },
   avatar: {
@@ -58,6 +71,16 @@ const userSchema = new mongoose.Schema({
       default: 'Pakistan'
     }
   },
+  contactPrivacy: {
+    emailPublic: {
+      type: Boolean,
+      default: false
+    },
+    phonePublic: {
+      type: Boolean,
+      default: false
+    }
+  },
   stats: {
     totalListings: {
       type: Number,
@@ -67,9 +90,57 @@ const userSchema = new mongoose.Schema({
       type: Number,
       default: 0
     },
+    unlistedListings: {
+      type: Number,
+      default: 0
+    },
     soldCars: {
       type: Number,
       default: 0
+    },
+    totalViews: {
+      type: Number,
+      default: 0
+    },
+    averageRating: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5
+    },
+    totalReviews: {
+      type: Number,
+      default: 0
+    }
+  },
+  aiReportUsage: {
+    monthlyCount: {
+      type: Number,
+      default: 0
+    },
+    dailyCount: {
+      type: Number,
+      default: 0
+    },
+    lifetimeCount: {
+      type: Number,
+      default: 0
+    },
+    weeklyCount: {
+      type: Number,
+      default: 0
+    },
+    lastMonthlyReset: {
+      type: Date,
+      default: Date.now
+    },
+    lastDailyReset: {
+      type: Date,
+      default: Date.now
+    },
+    lastWeeklyReset: {
+      type: Date,
+      default: Date.now
     }
   }
 }, {

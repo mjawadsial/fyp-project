@@ -38,6 +38,11 @@ const listingSchema = new mongoose.Schema({
     required: [true, 'Transmission is required'],
     enum: ['Automatic', 'Manual', 'CVT', 'Semi-Automatic']
   },
+  color: {
+    type: String,
+    enum: ['', 'White', 'Black', 'Silver', 'Gray', 'Red', 'Blue', 'Green', 'Brown', 'Beige', 'Yellow', 'Orange', 'Custom'],
+    default: ''
+  },
   askingPrice: {
     type: Number,
     required: [true, 'Asking price is required'],
@@ -87,36 +92,28 @@ const listingSchema = new mongoose.Schema({
     interior: {
       frontToBack: { type: String, default: null },
       backToFront: { type: String, default: null }
-    }
+    },
+    dashboard: { type: String, default: null }
   },
   obdData: {
     type: String,
     default: null
   },
-  aiPriceRange: {
-    lowerBound: {
+  odometerReading: {
+    detected: {
       type: Number,
-      required: true
-    },
-    upperBound: {
-      type: Number,
-      required: true
+      default: null
     },
     confidence: {
       type: Number,
-      required: true,
       min: 0,
-      max: 1
-    }
-  },
-  aiData: {
-    featuresDetected: [String],
-    imageAnalysis: String,
-    conditionScore: {
-      type: Number,
-      min: 0,
-      max: 100,
-      default: 0
+      max: 1,
+      default: null
+    },
+    source: {
+      type: String,
+      enum: ['vision_api', 'manual', 'none', 'openrouter', 'ai_analysis'],
+      default: 'none'
     }
   },
   seller: {
@@ -126,7 +123,7 @@ const listingSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['active', 'sold', 'pending', 'draft'],
+    enum: ['active', 'sold', 'unlisted', 'pending', 'draft'],
     default: 'active'
   },
   views: {
@@ -155,7 +152,27 @@ const listingSchema = new mongoose.Schema({
   featuredUntil: {
     type: Date,
     default: null
-  }
+  },
+  averageRating: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 5
+  },
+  totalReviews: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  hasAIReport: {
+    type: Boolean,
+    default: false
+  },
+  aiReportId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'AIReport',
+    default: null
+  },
 }, {
   timestamps: true
 });

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>UI Component Playground — Final Themes</title>
+<style>
+  :root{
+    --bg:#101729;
+    --surface:rgba(19,29,52,0.86);
+    --border:rgba(34,36,68,0.45);
+    --text:#E1E7F5;
+    --subtext:rgba(225,231,245,0.78);
+    --accent:#FBE08E;
+    --accent-600:#F4C95D;
+    --accent-glow: rgba(251,224,142,0.055); /* ~20% stronger than previous subtle value */
+    --radius:12px;
+    --card-shadow:0 10px 30px rgba(6,8,12,0.45);
+    --glass-alpha:0.05;
+  }
+
+  /* reset/base */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg) 0%, color-mix(in srgb, var(--bg), black 12%) 100%);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    transition:background .32s ease, color .24s ease;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    padding-bottom:36px;
+  }
+
+  /* topbar */
+  .topbar{
+    width:100%;
+    max-width:1200px;
+    margin:18px auto 0;
+    padding:0 18px;
+    display:flex;
+    justify-content:flex-start;
+    gap:12px;
+  }
+  .theme-dropdown {
+    appearance:none;
+    -webkit-appearance:none;
+    background:var(--surface);
+    border:1px solid var(--border);
+    padding:10px 14px;
+    border-radius:10px;
+    color:var(--text);
+    font-weight:700;
+    backdrop-filter: blur(8px);
+    cursor:pointer;
+    min-width:240px;
+  }
+
+  /* header */
+  header.app-header{
+    width:100%;
+    max-width:1200px;
+    margin:0 auto;
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border-radius:14px;
+    border:1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(6px);
+  }
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-600));display:flex;align-items:center;justify-content:center;color:#111;font-weight:800}
+  h1{font-size:1rem;margin:0}
+  .hdr-sub{opacity:.86;color:var(--subtext);font-size:.92rem}
+
+  /* layout */
+  .container{width:100%;max-width:1200px;margin:0 auto;padding:0 18px}
+  .layout{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:start}
+
+  /* columns */
+  .col-4{grid-column:span 4}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-12{grid-column:span 12}
+
+  /* cards (glass) */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255, calc(var(--glass-alpha) + 0.01) ), rgba(255,255,255, calc(var(--glass-alpha) * 0.4) ));
+    border-radius:var(--radius);
+    padding:16px;
+    border:1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(6px);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{ transform: translateY(-6px); border-color: color-mix(in srgb,var(--accent), black 28%); }
+
+  .card h3{margin:0 0 8px 0;font-size:1rem}
+  .muted{opacity:.86;color:var(--subtext);font-size:0.95rem}
+
+  /* common */
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .small{font-size:.88rem}
+  .space{height:12px}
+
+  /* BUTTONS: glass style (uniform) */
+  .btn{
+    padding:10px 14px;
+    border-radius:10px;
+    border:1px solid transparent;
+    cursor:pointer;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    transition: transform .12s ease, filter .12s ease, box-shadow .18s ease, border-color .18s ease;
+    background:var(--surface);
+    color:var(--text);
+    border:1px solid color-mix(in srgb,var(--border), black 8%);
+    backdrop-filter: blur(4px);
+    box-shadow: none;
+  }
+
+  .btn-primary{
+    background: linear-gradient(90deg, color-mix(in srgb,var(--accent), black 6%), color-mix(in srgb,var(--accent-600), black 6%));
+    color:#111;
+    border:1px solid color-mix(in srgb,var(--accent), black 10%);
+    box-shadow: 0 10px 30px var(--accent-glow);
+  }
+  .btn-primary:hover{ transform:translateY(-3px); filter:brightness(1.05); box-shadow: 0 12px 34px var(--accent-glow); }
+
+  .btn-outline{
+    background:var(--surface);
+    color:var(--accent);
+    border:1px solid color-mix(in srgb,var(--accent), black 8%);
+    box-shadow:none;
+  }
+  .btn-ghost{
+    background:transparent;color:var(--text);border:1px solid transparent;
+  }
+  .btn-sm{padding:6px 10px;font-size:.92rem;border-radius:8px}
+
+  /* INPUTS / SELECTS / TEXTAREA (uniform: look like buttons) */
+  input[type="text"], select, textarea {
+    background: var(--surface);
+    border:1px solid color-mix(in srgb,var(--border), black 4%);
+    color:var(--text);
+    padding:10px 12px;border-radius:10px;
+    min-width:0;
+    transition: box-shadow .16s, border-color .16s, transform .12s;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  input::placeholder, textarea::placeholder {
+    color: color-mix(in srgb, var(--text), black 40%);
+    opacity:0.9;
+  }
+  select { padding-right: 32px; position:relative; }
+
+  input:focus, select:focus, textarea:focus {
+    outline:none;
+    border-color: color-mix(in srgb,var(--accent), black 18%);
+    box-shadow: 0 10px 30px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+
+  /* chips & badges */
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-weight:700;color:var(--text)}
+  .badge{background:linear-gradient(90deg,var(--accent),var(--accent-600));color:#111;padding:6px 8px;border-radius:8px;font-weight:800;box-shadow: 0 8px 26px var(--accent-glow)}
+
+  /* toggle */
+  .toggle{ width:46px;height:28px;border-radius:999px;background:var(--surface);border:1px solid var(--border);position:relative;cursor:pointer; }
+  .toggle .dot{ position:absolute;top:50%;left:6px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%; background:var(--border); transition:left .16s, background .16s, box-shadow .16s; }
+  .toggle.active{ border-color: color-mix(in srgb,var(--accent), black 14%); }
+  .toggle.active .dot{ left:20px; background: linear-gradient(90deg,var(--accent),var(--accent-600)); box-shadow: 0 8px 24px var(--accent-glow); }
+
+  /* progress */
+  .progress{ height:12px;border-radius:999px;background: linear-gradient(90deg,color-mix(in srgb,var(--border), black 40%), color-mix(in srgb,var(--border), black 20%)); overflow:hidden}
+  .progress>i{ display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-600)); width:44%; box-shadow: 0 8px 24px var(--accent-glow); }
+
+  /* modal */
+  .modal-backdrop{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background: rgba(0,0,0,0.45); z-index:1200 }
+  .modal{ width:min(720px,94%); border-radius:12px; padding:16px; background:var(--surface); border:1px solid var(--border); box-shadow:0 30px 70px rgba(6,8,12,0.5); backdrop-filter: blur(8px) }
+
+  /* responsive */
+  @media (max-width:980px){
+    .layout{ grid-template-columns: 1fr; }
+    header.app-header{ padding:12px }
+    .col-4, .col-8, .col-6, .col-12 { grid-column: span 12; }
+    .theme-dropdown { min-width: 160px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- topbar -->
+  <div class="topbar">
+    <select id="themeSelect" class="theme-dropdown" aria-label="Select theme"></select>
+  </div>
+
+  <!-- header -->
+  <header class="app-header" role="banner">
+    <div class="brand">
+      <div class="logo">UI</div>
+      <div>
+        <h1>UI Component Playground</h1>
+        <div class="hdr-sub small">Glassmorphism • Uniform controls • Subtle themed glow</div>
+      </div>
+    </div>
+    <div class="hdr-controls muted small">Choose theme (top-left) — selection is saved</div>
+  </header>
+
+  <!-- main -->
+  <div class="container">
+    <div class="layout">
+      <div class="col-4">
+        <div class="card">
+          <h3>Controls</h3>
+          <div class="row" style="margin-top:8px">
+            <button id="prevTheme" class="btn btn-ghost">Prev</button>
+            <button id="nextTheme" class="btn btn-outline">Next</button>
+            <button id="resetBtn" class="btn btn-outline">Reset</button>
+          </div>
+
+          <div class="space"></div>
+
+          <h3>Quick Actions</h3>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-primary">Primary</button>
+            <button class="btn btn-outline">Outline</button>
+            <button class="btn btn-ghost">Ghost</button>
+          </div>
+
+          <div class="space"></div>
+
+          <h3>Inputs (styled like buttons)</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+            <input placeholder="Full name" />
+            <input placeholder="Email address" />
+            <select><option>Account</option><option>Profile</option></select>
+            <textarea placeholder="Notes" style="min-height:84px"></textarea>
+          </div>
+
+          <div class="space"></div>
+
+          <h3>Toggles & Badges</h3>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+            <div id="demoToggle" class="toggle" role="switch" aria-checked="false"><div class="dot"></div></div>
+            <div class="chip">Example Chip</div>
+            <div class="badge">NEW</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-8">
+        <div class="card">
+          <h3>Buttons Showcase</h3>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-primary">Primary</button>
+            <button class="btn btn-outline">Outline</button>
+            <button class="btn btn-ghost">Ghost</button>
+            <button class="btn btn-primary btn-sm">Primary (sm)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Form Row</h3>
+          <div class="muted small" style="margin-bottom:8px">Inputs behave like glassy buttons with subtle accent focus.</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+            <input placeholder="Search..." style="flex:1" />
+            <select style="width:200px"><option>All</option><option>UI</option></select>
+            <button class="btn btn-primary">Search</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cards & Mini Layouts</h3>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px">
+            <div class="card" style="padding:12px">
+              <div style="font-weight:800">Card A</div>
+              <div class="muted small" style="margin-top:6px">Surface & border demo</div>
+              <div style="margin-top:10px" class="row"><button class="btn btn-outline btn-sm">Details</button><button class="btn btn-primary btn-sm">Action</button></div>
+            </div>
+
+            <div class="card" style="padding:12px">
+              <div style="font-weight:800">Card B</div>
+              <div class="muted small" style="margin-top:6px">Hover changes border color</div>
+              <div style="margin-top:10px" class="row"><button class="btn btn-ghost btn-sm">More</button><button class="btn btn-outline btn-sm">View</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Modal</h3>
+          <div class="muted small">Open the modal to inspect overlay contrast.</div>
+          <div style="margin-top:12px" class="row">
+            <button id="openModalBtn" class="btn btn-outline">Open Modal</button>
+            <button id="closeModalDemo" class="btn btn-primary">Close Modal</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="card" style="padding:12px">
+          <h3 style="margin-bottom:10px">Global Controls</h3>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <div style="flex:1">
+              <div class="muted small">Search</div>
+              <input placeholder="Search components..." style="width:100%;margin-top:8px" />
+            </div>
+            <div style="min-width:160px;display:flex;gap:10px;align-items:center">
+              <div class="muted small">Quick cycle</div>
+              <button id="cycleBtn" class="btn btn-sm btn-primary">Cycle themes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Example Modal</h3>
+      <p class="muted">Overlay demonstrates contrast and focus states.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+        <button class="btn btn-outline" id="modalClose">Close</button>
+        <button class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Final theme definitions (dark variants used)
+   Accent glow alpha ~0.055 (subtle — slightly stronger per request)
+   ========================= */
+const THEME_DEFS = {
+  "bluegold": {
+    name:"Blue — Gold",
+    dark:{"--bg":"#101729","--surface":"rgba(19,29,52,0.86)","--border":"rgba(34,47,68,0.6)","--text":"#E1E7F5","--subtext":"rgba(225,231,245,0.78)","--accent":"#FBE08E","--accent-600":"#F4C95D"}
+  },
+  "obsidian": {
+    name:"Obsidian — Neon Lime",
+    dark:{"--bg":"#050604","--surface":"rgba(14,18,15,0.88)","--border":"rgba(33,36,32,0.58)","--text":"#F7FFF8","--subtext":"rgba(247,255,248,0.78)","--accent":"#A8FF5A","--accent-600":"#C6FF7F"}
+  },
+  "slate-lavender": {
+    name:"Slate Lavender",
+    dark:{"--bg":"#14121C","--surface":"rgba(30,27,42,0.86)","--border":"rgba(42,39,64,0.6)","--text":"#ECEAF4","--subtext":"rgba(236,234,244,0.78)","--accent":"#8FFFC4","--accent-600":"#B7FCEB"}
+  },
+  "amethyst-night": {
+    name:"Amethyst Night",
+    dark:{"--bg":"#140F1C","--surface":"rgba(35,20,50,0.86)","--border":"rgba(44,30,72,0.5)","--text":"#F5E6FF","--subtext":"rgba(245,230,255,0.78)","--accent":"#BF8BFF","--accent-600":"#D9B8FF"}
+  },
+  "graphite-orange": {
+    name:"Graphite Orange",
+    dark:{"--bg":"#0D0C0A","--surface":"rgba(26,24,21,0.88)","--border":"rgba(42,40,37,0.6)","--text":"#F5EFE9","--subtext":"rgba(245,239,233,0.82)","--accent":"#FF7A3E","--accent-600":"#FF9466"}
+  },
+
+  /* Added new themes */
+  "obsidian-rose": {
+    name:"Obsidian Rose",
+    dark:{"--bg":"#0F0B0D","--surface":"rgba(20,12,15,0.88)","--border":"rgba(48,26,30,0.6)","--text":"#FFE7EC","--subtext":"rgba(255,231,235,0.78)","--accent":"#FF5A86","--accent-600":"#FF7AA4"}
+  },
+  "arctic-cyan": {
+    name:"Arctic Cyan",
+    dark:{"--bg":"#071018","--surface":"rgba(14,22,28,0.86)","--border":"rgba(25,34,40,0.6)","--text":"#E8FBFF","--subtext":"rgba(232,251,255,0.78)","--accent":"#63F0FF","--accent-600":"#9FF8FF"}
+  },
+  "ember-flare": {
+    name:"Ember Flare",
+    dark:{"--bg":"#120E0B","--surface":"rgba(27,18,14,0.88)","--border":"rgba(48,36,30,0.6)","--text":"#FFEEE7","--subtext":"rgba(255,238,231,0.78)","--accent":"#FF9A3C","--accent-600":"#FFB26B"}
+  },
+  "jade-noir": {
+    name:"Jade Noir",
+    dark:{"--bg":"#081210","--surface":"rgba(15,23,20,0.88)","--border":"rgba(27,42,37,0.6)","--text":"#E8FFF7","--subtext":"rgba(232,255,247,0.78)","--accent":"#39D2A6","--accent-600":"#6AE9C0"}
+  }
+};
+
+/* DOM refs */
+const root = document.documentElement;
+const themeSelect = document.getElementById('themeSelect');
+
+let currentThemeKey = localStorage.getItem('ui_theme') || 'bluegold';
+
+/* populate theme dropdown */
+function populateThemeSelect(){
+  themeSelect.innerHTML = '';
+  Object.keys(THEME_DEFS).forEach(key=>{
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = THEME_DEFS[key].name;
+    if(key === currentThemeKey) opt.selected = true;
+    themeSelect.appendChild(opt);
+  });
+}
+
+/* hex -> rgb helper (handles #rrggbb) */
+function hexToRgb(hex){
+  const s = hex.replace('#','');
+  const bigint = parseInt(s,16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return [r,g,b];
+}
+
+/* apply theme (dark variant only) */
+function applyTheme(key){
+  const def = THEME_DEFS[key];
+  if(!def) return;
+  currentThemeKey = key;
+  localStorage.setItem('ui_theme', key);
+  const vars = def.dark;
+
+  // set CSS variables
+  Object.entries(vars).forEach(([k,v]) => {
+    root.style.setProperty(k, v);
+  });
+
+  // ensure base mapping used in CSS
+  root.style.setProperty('--bg', vars["--bg"]);
+  root.style.setProperty('--surface', vars["--surface"]);
+  root.style.setProperty('--border', vars["--border"]);
+  root.style.setProperty('--text', vars["--text"]);
+  root.style.setProperty('--subtext', vars["--subtext"]);
+  root.style.setProperty('--accent', vars["--accent"]);
+  root.style.setProperty('--accent-600', vars["--accent-600"]);
+
+  // compute slightly tinted glow rgba(accent, 0.055)
+  const accentHex = vars["--accent"];
+  // if accent is not hex (should be), fallback to default
+  if(/^#?[0-9A-Fa-f]{6}$/.test(accentHex.replace('#',''))){
+    const [r,g,b] = hexToRgb(accentHex);
+    const glow = `rgba(${r}, ${g}, ${b}, 0.055)`; // ~20% stronger but still subtle
+    root.style.setProperty('--accent-glow', glow);
+  } else {
+    root.style.setProperty('--accent-glow', 'rgba(255,255,255,0.055)');
+  }
+
+  // update body bg + text
+  document.body.style.background = `linear-gradient(180deg, ${vars["--bg"]} 0%, color-mix(in srgb, ${vars["--bg"]}, black 12%) 100%)`;
+  document.body.style.color = vars["--text"];
+
+  // update select value
+  themeSelect.value = key;
+}
+
+/* UI wiring */
+themeSelect.addEventListener('change', (e)=> applyTheme(e.target.value));
+
+document.getElementById('prevTheme').addEventListener('click', ()=>{
+  const keys = Object.keys(THEME_DEFS);
+  let idx = keys.indexOf(currentThemeKey);
+  idx = (idx - 1 + keys.length) % keys.length;
+  applyTheme(keys[idx]);
+});
+document.getElementById('nextTheme').addEventListener('click', ()=>{
+  const keys = Object.keys(THEME_DEFS);
+  let idx = keys.indexOf(currentThemeKey);
+  idx = (idx + 1) % keys.length;
+  applyTheme(keys[idx]);
+});
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  localStorage.removeItem('ui_theme');
+  currentThemeKey = 'bluegold';
+  applyTheme(currentThemeKey);
+});
+document.getElementById('cycleBtn').addEventListener('click', ()=>{
+  const keys = Object.keys(THEME_DEFS);
+  let idx = keys.indexOf(currentThemeKey);
+  idx = (idx + 1) % keys.length;
+  applyTheme(keys[idx]);
+});
+
+/* Modal controls */
+const modalBackdrop = document.getElementById('modalBackdrop');
+document.getElementById('openModalBtn').addEventListener('click', ()=> {
+  modalBackdrop.style.display = 'flex';
+  modalBackdrop.setAttribute('aria-hidden', 'false');
+});
+document.getElementById('modalClose').addEventListener('click', ()=> {
+  modalBackdrop.style.display = 'none';
+  modalBackdrop.setAttribute('aria-hidden', 'true');
+});
+document.getElementById('closeModalDemo').addEventListener('click', ()=> {
+  modalBackdrop.style.display = 'none';
+  modalBackdrop.setAttribute('aria-hidden', 'true');
+});
+modalBackdrop.addEventListener('click', (e)=>{
+  if(e.target === modalBackdrop) {
+    modalBackdrop.style.display='none';
+    modalBackdrop.setAttribute('aria-hidden','true');
+  }
+});
+
+/* Demo toggle */
+const demoToggle = document.getElementById('demoToggle');
+if(demoToggle){
+  demoToggle.addEventListener('click', ()=>{
+    const active = demoToggle.classList.toggle('active');
+    demoToggle.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+}
+
+/* keyboard left/right */
+window.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+    const keys = Object.keys(THEME_DEFS);
+    let idx = keys.indexOf(currentThemeKey);
+    if(e.key === 'ArrowRight') idx = (idx + 1) % keys.length;
+    else idx = (idx - 1 + keys.length) % keys.length;
+    applyTheme(keys[idx]);
+  }
+});
+
+/* init */
+populateThemeSelect();
+applyTheme(currentThemeKey);
+</script>
+</body>
+</html>

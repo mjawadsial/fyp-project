@@ -4,46 +4,90 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Modern Design System */
+/* Obsidian - Neon Lime Theme */
 @layer base {
 
     :root {
-        --primary-color: #6ee7b7;
-        --secondary-color: #34d399;
-        --accent-color: #10b981;
-        --text-color: #0f172a;
-        --background-color: #0f172a;
-        --border-color: #1e293b;
-        --card-color: #1e293b;
+        /* Obsidian - Neon Lime theme variables */
+        --bg: #050604;
+        --surface: rgba(14,18,15,0.88);
+        --border: rgba(33,36,32,0.58);
+        --text: #F7FFF8;
+        --subtext: rgba(247,255,248,0.78);
+        --accent: #A8FF5A;
+        --accent-600: #C6FF7F;
+        --accent-glow: rgba(168,255,90,0.055);
+        --radius: 12px;
+        --card-shadow: 0 10px 30px rgba(5,6,4,0.45);
+        --glass-alpha: 0.05;
+        
+        /* Legacy variables for compatibility */
+        --primary-color: #A8FF5A;
+        --secondary-color: #C6FF7F;
+        --accent-color: #A8FF5A;
+        --text-color: #F7FFF8;
+        --background-color: #050604;
+        --border-color: rgba(33,36,32,0.58);
+        --card-color: rgba(14,18,15,0.88);
     }
 
   * {
-    @apply border-gray-200 dark:border-gray-800;
+    @apply border-gray-200;
+  }
+  
+  /* Add subtle borders to all major elements */
+  section, .card-modern, .card-modern-hover, .btn, input, select, textarea, 
+  .navbar, .footer, .modal, .dropdown, .notification, .badge, .alert {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  /* Specific border styles for different element types */
+  .card-modern, .card-modern-hover {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .btn {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  
+  input, select, textarea {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  
+  /* Section borders */
+  section {
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+  
+  /* Navbar and footer borders */
+  nav, footer {
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
   
   body {
-    @apply bg-white text-gray-900 dark:bg-gray-950 dark:text-white font-sans antialiased;
+    background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg), black 12%) 100%);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background .32s ease, color .24s ease;
+    min-height: 100vh;
+    margin: 0;
   }
   
   /* Text selection color */
   ::selection {
-    background-color: rgba(110, 231, 183, 0.3);
-    color: #0f172a; /* dark text in light mode */
+    background-color: rgba(168, 255, 90, 0.3);
+    color: var(--text);
     border-radius: 4px;
   }
   
   ::-moz-selection {
-    background-color: rgba(110, 231, 183, 0.3);
-    color: #0f172a; /* dark text in light mode */
+    background-color: rgba(168, 255, 90, 0.3);
+    color: var(--text);
     border-radius: 4px;
-  }
-  
-  /* Dark mode selection should use white text */
-  .dark ::selection {
-    color: #ffffff;
-  }
-  .dark ::-moz-selection {
-    color: #ffffff;
   }
   
   /* Custom scrollbar */
@@ -52,70 +96,239 @@
   }
   
   ::-webkit-scrollbar-track {
-    background: #1e293b;
+    background: var(--surface);
   }
   
   ::-webkit-scrollbar-thumb {
-    background: #6ee7b7;
+    background: var(--accent);
     border-radius: 4px;
   }
   
   ::-webkit-scrollbar-thumb:hover {
-    background: #34d399;
+    background: var(--accent-600);
   }
   
   /* Firefox scrollbar */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #6ee7b7 #1e293b;
+    scrollbar-color: var(--accent) var(--surface);
   }
   
-  /* Ensure all links use green hover effects */
+  /* Ensure all links use accent hover effects */
   a:hover {
-    @apply text-gray-900 dark:text-white;
+    color: var(--accent);
   }
 }
 
 @layer components {
-  /* Smooth gradient backgrounds */
-  .bg-gradient-green {
-    background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
+  /* Obsidian - Neon Lime gradient backgrounds */
+  .bg-gradient-accent {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent), black 6%), color-mix(in srgb, var(--accent-600), black 6%));
   }
   
-  .bg-gradient-green-dark {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  .bg-gradient-accent-dark {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-600) 100%);
   }
   
   .bg-gradient-card {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    background: linear-gradient(180deg, rgba(255,255,255, calc(var(--glass-alpha) + 0.01)), rgba(255,255,255, calc(var(--glass-alpha) * 0.4)));
   }
   
-  /* Modern card styles */
+  /* Glass card styles */
   .card-modern {
-    @apply bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 backdrop-blur-sm;
+    background: linear-gradient(180deg, rgba(255,255,255, calc(var(--glass-alpha) + 0.01)), rgba(255,255,255, calc(var(--glass-alpha) * 0.4)));
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(6px);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  /* Disable backdrop-filter on mobile devices to prevent blurriness */
+  @media (max-width: 768px) {
+    .card-modern {
+      backdrop-filter: none;
+      background: var(--surface);
+    }
   }
   
   .card-modern-hover {
-    @apply card-modern hover:shadow-xl hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-300;
+    @apply card-modern;
   }
   
-  /* Button styles */
+  .card-modern-hover:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--accent), black 28%);
+  }
+  
+  /* Button styles - Obsidian Neon Lime theme */
+  .btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform .12s ease, filter .12s ease, box-shadow .18s ease, border-color .18s ease;
+    background: var(--surface);
+    color: var(--text);
+    backdrop-filter: blur(4px);
+    box-shadow: none;
+  }
+
+  /* Disable backdrop-filter on mobile devices for buttons */
+  @media (max-width: 768px) {
+    .btn {
+      backdrop-filter: none;
+    }
+  }
+  
   .btn-primary {
-    @apply bg-gradient-green text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent), black 6%), color-mix(in srgb, var(--accent-600), black 6%));
+    color: #111;
+    border: 1px solid color-mix(in srgb, var(--accent), black 10%);
+    box-shadow: 0 10px 30px var(--accent-glow);
   }
   
-    .btn-secondary {
-      @apply bg-gray-800 text-white px-6 py-3 rounded-xl font-semibold border border-gray-600 hover:border-primary-500 hover:shadow-lg transition-all duration-300;
-    }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.05);
+    box-shadow: 0 12px 34px var(--accent-glow);
+    color: #111 !important;
+  }
   
-    .btn-outline {
-      @apply border-2 border-primary-500 text-primary-500 px-6 py-3 rounded-xl font-semibold hover:bg-primary-500 hover:text-gray-900 transition-all duration-300;
-    }
+  .btn-primary:hover * {
+    color: #111 !important;
+  }
   
-  /* Input styles */
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent), black 8%);
+    box-shadow: none;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: 600 !important;
+  }
+  
+  .btn-secondary:hover {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent), black 6%), color-mix(in srgb, var(--accent-600), black 6%));
+    color: #111;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--accent-glow);
+  }
+  
+  .btn-outline {
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent), black 8%);
+    box-shadow: none;
+  }
+  
+  .btn-outline:hover {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent), black 6%), color-mix(in srgb, var(--accent-600), black 6%));
+    color: #111;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--accent-glow);
+  }
+  
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+  }
+  
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: .92rem;
+    border-radius: 8px;
+  }
+  
+  /* Input styles - Obsidian Neon Lime theme */
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    min-width: 0;
+    transition: box-shadow .16s, border-color .16s, transform .12s;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* Disable backdrop-filter on mobile devices for inputs */
+  @media (max-width: 768px) {
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      backdrop-filter: none;
+    }
+  }
+  
+  input::placeholder, textarea::placeholder {
+    color: color-mix(in srgb, var(--text), black 40%);
+    opacity: 0.9;
+  }
+  
+  select {
+    padding-right: 32px;
+    position: relative;
+  }
+  
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent), black 18%);
+    box-shadow: 0 10px 30px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+  
+  .input-modern {
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  }
+
+  /* Disable backdrop-filter on mobile devices for input-modern */
+  @media (max-width: 768px) {
     .input-modern {
-      @apply bg-white text-gray-900 border border-gray-300 rounded-xl px-4 py-3 placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all duration-300 dark:bg-gray-800 dark:text-white dark:border-gray-600;
+      backdrop-filter: none;
     }
+  }
+
+  /* Comprehensive mobile optimization - disable all backdrop filters */
+  @media (max-width: 768px) {
+    * {
+      backdrop-filter: none !important;
+    }
+    
+    /* Improve text rendering on mobile */
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    
+    /* Ensure crisp borders and shadows */
+    .card-modern, .card-modern-hover, .btn, input, select, textarea {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
+    }
+    
+    /* Optimize image rendering */
+    img {
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+  }
   
   /* Smooth animations */
   .animate-float {
@@ -129,7 +342,7 @@
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-600) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -137,8 +350,66 @@
   
   .border-gradient {
     border: 2px solid transparent;
-    background: linear-gradient(135deg, #1e293b, #1e293b) padding-box,
-                linear-gradient(135deg, #6ee7b7, #34d399) border-box;
+    background: linear-gradient(135deg, var(--surface), var(--surface)) padding-box,
+                linear-gradient(135deg, var(--accent), var(--accent-600)) border-box;
+  }
+  
+  /* Obsidian theme specific utilities */
+  .text-accent {
+    color: var(--accent);
+  }
+  
+  .text-subtext {
+    color: var(--subtext);
+  }
+  
+  .bg-surface {
+    background: var(--surface);
+  }
+  
+  .border-accent {
+    border-color: var(--accent);
+  }
+  
+  /* Border utilities for consistent styling */
+  .border-subtle {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .border-subtle-light {
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  
+  .border-subtle-medium {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  
+  .border-subtle-strong {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  
+  /* Additional UI element borders */
+  .badge, .alert, .notification, .modal-content, .dropdown-content {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  /* Pagination buttons */
+  .pagination-button {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  
+  /* Stats cards and info boxes */
+  .stats-card, .info-box {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Hide native scrollbar but keep scroll functionality */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;    /* Firefox */
   }
 }
 
@@ -149,8 +420,8 @@
 }
 
     @keyframes glow {
-      from { box-shadow: 0 0 20px rgba(34, 197, 94, 0.3); }
-      to { box-shadow: 0 0 30px rgba(34, 197, 94, 0.6); }
+      from { box-shadow: 0 0 20px var(--accent-glow); }
+      to { box-shadow: 0 0 30px var(--accent-glow); }
     }
 
     /* Range Slider Styles */
@@ -167,10 +438,10 @@
     .thumb::-webkit-slider-thumb {
       -webkit-appearance: none;
       -webkit-tap-highlight-color: transparent;
-      background-color: #6ee7b7;
+      background-color: var(--accent);
       border: none;
       border-radius: 50%;
-      box-shadow: 0 0 1px 1px #6ee7b7;
+      box-shadow: 0 0 1px 1px var(--accent);
       cursor: pointer;
       height: 18px;
       width: 18px;
@@ -182,10 +453,10 @@
     }
 
     .thumb::-moz-range-thumb {
-      background-color: #6ee7b7;
+      background-color: var(--accent);
       border: none;
       border-radius: 50%;
-      box-shadow: 0 0 1px 1px #6ee7b7;
+      box-shadow: 0 0 1px 1px var(--accent);
       cursor: pointer;
       height: 18px;
       width: 18px;
@@ -225,23 +496,144 @@
     }
 
     .slider__track {
-      background-color: #374151;
+      background-color: var(--border);
       width: 100%;
       z-index: 1;
     }
 
     .slider__range {
-      background-color: #6ee7b7;
+      background-color: var(--accent);
       z-index: 2;
     }
 
-    /* Hide number input spinners */
-    input[type="number"]::-webkit-outer-spin-button,
-    input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
+  /* Hide number input spinners */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* Custom Checkbox Styles */
+  .custom-checkbox {
+    position: relative;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  .custom-checkbox input[type="checkbox"] {
+    opacity: 0;
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  .custom-checkbox .checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 20px;
+    width: 20px;
+    background: var(--surface);
+    border: 2px solid var(--text);
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .custom-checkbox:hover .checkmark {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-glow), 0 2px 4px rgba(0, 0, 0, 0.1);
+    transform: scale(1.05);
+  }
+
+  .custom-checkbox input[type="checkbox"]:checked ~ .checkmark {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-glow), 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .custom-checkbox .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 10px;
+    border: solid #111;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .custom-checkbox input[type="checkbox"]:checked ~ .checkmark:after {
+    display: block;
+  }
+
+  .custom-checkbox input[type="checkbox"]:focus ~ .checkmark {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+  }
+
+  /* Login/Signup Button Styles */
+  .theme-button {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent), black 6%), color-mix(in srgb, var(--accent-600), black 6%)) !important;
+    color: #111 !important;
+    border: 1px solid color-mix(in srgb, var(--accent), black 10%) !important;
+    box-shadow: 0 10px 30px var(--accent-glow) !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    padding: 16px 24px !important;
+    border-radius: 16px !important;
+    font-size: 16px !important;
+    min-height: 56px;
+    transition: transform .12s ease, filter .12s ease, box-shadow .18s ease, border-color .18s ease !important;
+    cursor: pointer !important;
+  }
+
+  .theme-button:hover {
+    transform: translateY(-3px) !important;
+    filter: brightness(1.05) !important;
+    box-shadow: 0 12px 34px var(--accent-glow) !important;
+    color: #111 !important;
+  }
+
+  .theme-button:focus {
+    color: #111 !important;
+  }
+
+  .theme-button:active {
+    color: #111 !important;
+  }
+
+  .theme-button * {
+    color: #111 !important;
+  }
+
+  /* Navbar Button Styles */
+  .theme-button.navbar-btn {
+    padding: 8px 16px !important;
+    min-height: 40px !important;
+    font-size: 14px !important;
+    border-radius: 12px !important;
+  }
+
+  .theme-button.navbar-btn:hover {
+    transform: translateY(-2px) !important;
+    filter: brightness(1.05) !important;
+    box-shadow: 0 8px 24px var(--accent-glow) !important;
+  }

@@ -9,7 +9,7 @@ A Node.js backend API for the Car Purchase System built with Express.js and Mong
 - **Image Upload**: Handle exterior and interior car images
 - **Search & Filter**: Advanced search and filtering capabilities
 - **Inquiries**: Contact system for buyers and sellers
-- **AI Integration**: Mock AI price analysis and condition scoring
+- **AI Integration**: OpenRouter API for feature detection, odometer reading, and price analysis
 - **Security**: JWT authentication, rate limiting, input validation
 
 ## Tech Stack
@@ -20,6 +20,7 @@ A Node.js backend API for the Car Purchase System built with Express.js and Mong
 - **Authentication**: JWT (JSON Web Tokens)
 - **File Upload**: Multer
 - **Validation**: Express Validator
+- **AI Vision**: OpenRouter API (Qwen models)
 - **Security**: Helmet, CORS, Rate Limiting
 
 ## Installation
@@ -37,7 +38,8 @@ A Node.js backend API for the Car Purchase System built with Express.js and Mong
 
 3. **Environment Setup**
    ```bash
-   cp env.example .env
+   # Create .env file
+   touch .env
    ```
    
    Update the `.env` file with your configuration:
@@ -47,15 +49,41 @@ A Node.js backend API for the Car Purchase System built with Express.js and Mong
    MONGODB_URI=mongodb://localhost:27017/car-purchase-system
    JWT_SECRET=your-super-secret-jwt-key-here
    JWT_EXPIRE=7d
+   OPEN_ROUTER_KEY=your_openrouter_api_key_here
+   ```
+   
+   **Important**: To enable AI features (AI analysis, price estimation, feature detection), you need to:
+   1. Sign up for an OpenRouter account at https://openrouter.ai/
+   2. Get your API key from the dashboard
+   3. Add it to your `.env` file as `OPEN_ROUTER_KEY`
    MAX_FILE_SIZE=5242880
    UPLOAD_PATH=./uploads/images
    FRONTEND_URL=http://localhost:5173
+   
+   # Google Vision API Configuration
+   GOOGLE_APPLICATION_CREDENTIALS=path/to/your/service-account-key.json
+   GOOGLE_CLOUD_PROJECT_ID=your-project-id
    ```
 
-4. **Start MongoDB**
+4. **Google Vision API Setup** (Optional)
+   To enable AI feature detection and odometer reading:
+   
+   a. Go to [Google Cloud Console](https://console.cloud.google.com/)
+   b. Create a new project or select existing one
+   c. Enable the Vision API
+   d. Create a service account and download the JSON key file
+   e. Set the environment variables in your `.env` file:
+      ```env
+      GOOGLE_APPLICATION_CREDENTIALS=path/to/your/service-account-key.json
+      GOOGLE_CLOUD_PROJECT_ID=your-project-id
+      ```
+   
+   **Note**: Without Google Vision API credentials, the system will use mock data for AI features.
+
+5. **Start MongoDB**
    Make sure MongoDB is running on your system.
 
-5. **Run the application**
+6. **Run the application**
    ```bash
    # Development mode
    npm run dev
@@ -80,7 +108,9 @@ A Node.js backend API for the Car Purchase System built with Express.js and Mong
 - `PUT /api/listings/:id` - Update listing (Protected)
 - `DELETE /api/listings/:id` - Delete listing (Protected)
 - `GET /api/listings/user/:userId` - Get user's listings
+- `GET /api/listings/user/:userId/other` - Get seller's other active listings
 - `POST /api/listings/:id/inquiry` - Add inquiry to listing (Protected)
+- `POST /api/listings/:id/analyze` - Analyze listing with AI (Protected)
 
 ### Health Check
 - `GET /api/health` - API health status
@@ -170,4 +200,10 @@ backend/
 ## License
 
 MIT License
+
+
+
+
+
+
 

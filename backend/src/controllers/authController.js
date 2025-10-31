@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+const { sendVerificationEmail, sendWelcomeEmail } = require('../utils/email');
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -13,7 +14,7 @@ const generateToken = (id) => {
 // @access  Public
 const register = async (req, res) => {
   try {
-    const { name, email, phone, password, location } = req.body;
+    const { name, email, phone, password, location, bio, role } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -30,11 +31,18 @@ const register = async (req, res) => {
       email,
       phone,
       password,
-      location
+      location,
+      bio: bio || '',
+      role: role || 'user'
     });
 
     // Generate token
     const token = generateToken(user._id);
+
+    // Send welcome email (don't wait for it)
+    sendWelcomeEmail(user.email, user.name).catch(err => 
+      console.error('Failed to send welcome email:', err)
+    );
 
     res.status(201).json({
       success: true,
@@ -181,11 +189,137 @@ const changePassword = async (req, res) => {
   }
 };
 
+// @desc    Upload avatar
+// @route   POST /api/auth/upload-avatar
+// @access  Private
+const uploadAvatar = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please upload an image file'
+      });
+    }
+
+    // Update user avatar with Cloudinary URL
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { avatar: req.file.path },
+      { new: true }
+    );
+
+    res.json({
+      success: true,
+      message: 'Avatar uploaded successfully',
+      avatarUrl: user.avatar
+    });
+  } catch (error) {
+    console.error('Upload avatar error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error during avatar upload'
+    });
+  }
+};
+
+// @desc    Send verification code
+// @route   POST /api/auth/send-verification
+// @access  Public
+const sendVerificationCode = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    // Check if user exists
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found with this email'
+      });
+    }
+
+    // Generate 6-digit verification code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Save code and expiration (10 minutes)
+    user.verificationCode = code;
+    user.verificationCodeExpires = new Date(Date.now() + 10 * 60 * 1000);
+    await user.save();
+
+    // Send email
+    await sendVerificationEmail(email, code, user.name);
+
+    res.json({
+      success: true,
+      message: 'Verification code sent to your email'
+    });
+  } catch (error) {
+    console.error('Send verification code error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while sending verification code'
+    });
+  }
+};
+
+// @desc    Verify email code
+// @route   POST /api/auth/verify-code
+// @access  Public
+const verifyCode = async (req, res) => {
+  try {
+    const { email, code } = req.body;
+
+    const user = await User.findOne({ email }).select('+verificationCode');
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Check if code matches and hasn't expired
+    if (user.verificationCode !== code) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid verification code'
+      });
+    }
+
+    if (user.verificationCodeExpires && user.verificationCodeExpires < new Date()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Verification code has expired. Please request a new one.'
+      });
+    }
+
+    // Mark user as verified
+    user.isVerified = true;
+    user.verificationCode = undefined;
+    user.verificationCodeExpires = undefined;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Email verified successfully'
+    });
+  } catch (error) {
+    console.error('Verify code error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error during verification'
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
   updateProfile,
-  changePassword
+  changePassword,
+  uploadAvatar,
+  sendVerificationCode,
+  verifyCode
 };
+
 

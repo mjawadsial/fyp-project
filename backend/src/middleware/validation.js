@@ -4,6 +4,8 @@ const { body, validationResult } = require('express-validator');
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
+    console.log('Validation errors:', errors.array());
+    console.log('Request body:', req.body);
     return res.status(400).json({
       success: false,
       message: 'Validation failed',
@@ -80,10 +82,13 @@ const validateListing = [
     .trim()
     .isLength({ min: 20, max: 2000 })
     .withMessage('Description must be between 20 and 2000 characters'),
-  body('location.city')
-    .trim()
-    .notEmpty()
-    .withMessage('City is required'),
+  body().custom((value, { req }) => {
+    const city = req.body['location[city]'] || req.body.location?.city;
+    if (!city || !city.trim()) {
+      throw new Error('City is required');
+    }
+    return true;
+  }),
   handleValidationErrors
 ];
 
@@ -116,4 +121,5 @@ module.exports = {
   validateListing,
   validateSearch
 };
+
 

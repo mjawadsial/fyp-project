@@ -1,6 +1,7 @@
-// Mock data for car listings
+// Mock data for car listings - Currently empty to allow only real user listings
 export const mockCarListings = [
-  {
+  // Mock listings removed - only real user listings will appear
+  /*{
     id: 1,
     sellerId: 2,
     title: "Toyota Camry 2020 - Well Maintained",
@@ -24,6 +25,9 @@ export const mockCarListings = [
       imageAnalysis: "Vehicle appears in good condition with minor cosmetic issues"
     },
     status: "active",
+    views: 124,
+    averageRating: 4.5,
+    totalReviews: 8,
     images: [
       "https://images.unsplash.com/photo-1549317336-206569e8475c?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop"
@@ -69,6 +73,9 @@ export const mockCarListings = [
       imageAnalysis: "Vehicle shows normal wear consistent with mileage"
     },
     status: "active",
+    views: 89,
+    averageRating: 4.8,
+    totalReviews: 5,
     images: [
       "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1549399904-5a5e0c4c1e7b?w=400&h=300&fit=crop"
@@ -114,6 +121,9 @@ export const mockCarListings = [
       imageAnalysis: "Vehicle appears in excellent condition with minimal wear"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494905998402-395d579af36f?w=400&h=300&fit=crop"
@@ -158,6 +168,9 @@ export const mockCarListings = [
       imageAnalysis: "Vehicle shows wear consistent with mileage, functional condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400&h=300&fit=crop"
@@ -202,6 +215,9 @@ export const mockCarListings = [
       imageAnalysis: "Luxury vehicle in very good condition with premium features"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1549399904-5a5e0c4c1e7b?w=400&h=300&fit=crop"
@@ -246,6 +262,9 @@ export const mockCarListings = [
       imageAnalysis: "Vehicle in good condition with efficient design"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494905998402-395d579af36f?w=400&h=300&fit=crop"
@@ -291,6 +310,9 @@ export const mockCarListings = [
       imageAnalysis: "Luxury vehicle in very good condition with premium features"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&h=300&fit=crop"
@@ -336,6 +358,9 @@ export const mockCarListings = [
       imageAnalysis: "Vehicle in good condition with reliable features"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1549399904-5a5e0c4c1e7b?w=400&h=300&fit=crop"
@@ -381,6 +406,9 @@ export const mockCarListings = [
       imageAnalysis: "Luxury vehicle in excellent condition with premium features"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop"
@@ -426,6 +454,9 @@ export const mockCarListings = [
       imageAnalysis: "Compact vehicle in very good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494905998402-395d579af36f?w=400&h=300&fit=crop"
@@ -471,6 +502,9 @@ export const mockCarListings = [
       imageAnalysis: "Reliable vehicle in good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400&h=300&fit=crop"
@@ -516,6 +550,9 @@ export const mockCarListings = [
       imageAnalysis: "Well-built vehicle in very good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1549399904-5a5e0c4c1e7b?w=400&h=300&fit=crop"
@@ -561,6 +598,9 @@ export const mockCarListings = [
       imageAnalysis: "SUV in very good condition with modern features"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494905998402-395d579af36f?w=400&h=300&fit=crop"
@@ -606,6 +646,9 @@ export const mockCarListings = [
       imageAnalysis: "Sporty SUV in good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400&h=300&fit=crop"
@@ -651,6 +694,9 @@ export const mockCarListings = [
       imageAnalysis: "Budget vehicle in fair condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1549399904-5a5e0c4c1e7b?w=400&h=300&fit=crop"
@@ -696,6 +742,9 @@ export const mockCarListings = [
       imageAnalysis: "Adventure vehicle in very good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494905998402-395d579af36f?w=400&h=300&fit=crop"
@@ -741,6 +790,9 @@ export const mockCarListings = [
       imageAnalysis: "American vehicle in good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400&h=300&fit=crop"
@@ -786,6 +838,9 @@ export const mockCarListings = [
       imageAnalysis: "Luxury vehicle in excellent condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop"
@@ -831,6 +886,9 @@ export const mockCarListings = [
       imageAnalysis: "Premium SUV in very good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494905998402-395d579af36f?w=400&h=300&fit=crop"
@@ -876,6 +934,9 @@ export const mockCarListings = [
       imageAnalysis: "Performance luxury vehicle in excellent condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop"
@@ -921,6 +982,9 @@ export const mockCarListings = [
       imageAnalysis: "Precision vehicle in very good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400&h=300&fit=crop"
@@ -966,6 +1030,9 @@ export const mockCarListings = [
       imageAnalysis: "Luxury vehicle in excellent condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop"
@@ -1011,6 +1078,9 @@ export const mockCarListings = [
       imageAnalysis: "Elegant vehicle in very good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&h=300&fit=crop"
@@ -1056,6 +1126,9 @@ export const mockCarListings = [
       imageAnalysis: "Adventure SUV in good condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1494905998402-395d579af36f?w=400&h=300&fit=crop"
@@ -1101,6 +1174,9 @@ export const mockCarListings = [
       imageAnalysis: "Sports SUV in excellent condition"
     },
     status: "active",
+    views: Math.floor(Math.random() * 200) + 20,
+    averageRating: Math.round((Math.random() * 2 + 3) * 10) / 10,
+    totalReviews: Math.floor(Math.random() * 15) + 1,
     images: [
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop",
       "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop"
@@ -1121,7 +1197,7 @@ export const mockCarListings = [
     description: "Sports SUV Porsche Macan with exceptional performance and luxury features.",
     createdAt: "2023-11-15",
     updatedAt: "2023-11-15"
-  }
+  }*/
 ];
 
 // Mock user data
@@ -1184,6 +1260,9 @@ export const mockAPI = {
       id: mockCarListings.length + 1,
       sellerId: 1, // Demo user
       status: "active",
+      views: 0,
+      averageRating: 0,
+      totalReviews: 0,
       aiPriceRange: {
         lowerBound: lowerBound,
         upperBound: upperBound,

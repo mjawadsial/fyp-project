@@ -8,67 +8,68 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Modern dark theme with green accents
+        // Obsidian - Neon Lime theme
         gray: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',  // Card backgrounds
-          900: '#0f172a',  // Main background
-          950: '#020617',  // Deepest background
+          50: '#F7FFF8',
+          100: 'rgba(247,255,248,0.9)',
+          200: 'rgba(247,255,248,0.8)',
+          300: 'rgba(247,255,248,0.7)',
+          400: 'rgba(247,255,248,0.6)',
+          500: 'rgba(247,255,248,0.5)',
+          600: 'rgba(247,255,248,0.4)',
+          700: 'rgba(247,255,248,0.3)',
+          800: 'rgba(14,18,15,0.88)',  // Surface
+          900: '#050604',  // Main background
+          950: '#030402',  // Deepest background
         },
-        // Vibrant green accent system
+        // Neon Lime accent system
         green: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
-          400: '#4ade80',
-          500: '#22c55e',
-          600: '#16a34a',
-          700: '#15803d',
-          800: '#166534',
-          900: '#14532d',
-          950: '#052e16',
+          50: '#F7FFF8',
+          100: '#E8FFE8',
+          200: '#D1FFD1',
+          300: '#BAFFBA',
+          400: '#A3FFA3',
+          500: '#A8FF5A',  // Main accent
+          600: '#C6FF7F',  // Accent-600
+          700: '#8CEB3A',
+          800: '#70D12A',
+          900: '#54B71A',
+          950: '#389D0A',
         },
-        // Primary green gradient colors - softer
+        // Primary accent colors
         primary: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
-          400: '#4ade80',
-          500: '#6ee7b7',  // Softer main green
-          600: '#34d399',
-          700: '#10b981',
-          800: '#059669',
-          900: '#047857',
-          950: '#064e3b',
+          50: '#F7FFF8',
+          100: '#E8FFE8',
+          200: '#D1FFD1',
+          300: '#BAFFBA',
+          400: '#A3FFA3',
+          500: '#A8FF5A',  // Main accent
+          600: '#C6FF7F',
+          700: '#8CEB3A',
+          800: '#70D12A',
+          900: '#54B71A',
+          950: '#389D0A',
         },
-        // Accent green for highlights - softer, less glaring
+        // Accent colors
         accent: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
-          400: '#4ade80',
-          500: '#6ee7b7',  // Softer green
-          600: '#34d399',
-          700: '#10b981',
-          800: '#059669',
-          900: '#047857',
+          50: '#F7FFF8',
+          100: '#E8FFE8',
+          200: '#D1FFD1',
+          300: '#BAFFBA',
+          400: '#A3FFA3',
+          500: '#A8FF5A',  // Main accent
+          600: '#C6FF7F',
+          700: '#8CEB3A',
+          800: '#70D12A',
+          900: '#54B71A',
+          950: '#389D0A',
         },
-        // Status colors
+        // Status colors (keeping red as #ff386d as requested)
         status: {
-          red: '#ef4444',
+          red: '#ff386d',
           yellow: '#eab308',
           blue: '#3b82f6',
-          green: '#22c55e',
+          green: '#A8FF5A',
         }
       },
       borderRadius: {

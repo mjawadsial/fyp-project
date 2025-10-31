@@ -1,6 +1,12 @@
 // Utility functions for AI price analysis and labeling
 
 export const getPriceLabel = (askingPrice, aiPriceRange) => {
+  // Check if AI report is available
+  if (!aiPriceRange || !aiPriceRange.lowerBound || !aiPriceRange.upperBound || 
+      aiPriceRange.lowerBound === 0 || aiPriceRange.upperBound === 0) {
+    return null;
+  }
+
   const { lowerBound, upperBound } = aiPriceRange;
   const midPoint = (lowerBound + upperBound) / 2;
   const range = upperBound - lowerBound;
@@ -34,14 +40,29 @@ export const getPriceLabel = (askingPrice, aiPriceRange) => {
   }
 };
 
-export const getConfidenceLabel = (confidence) => {
-  if (confidence >= 0.9) return { label: "High Confidence", color: "green" };
-  if (confidence >= 0.8) return { label: "Good Confidence", color: "green" };
-  if (confidence >= 0.7) return { label: "Moderate Confidence", color: "yellow" };
-  return { label: "Low Confidence", color: "red" };
+export const getConfidenceLabel = (confidence, aiPriceRange) => {
+  // Check if AI report is available
+  if (!aiPriceRange || !aiPriceRange.lowerBound || !aiPriceRange.upperBound || 
+      aiPriceRange.lowerBound === 0 || aiPriceRange.upperBound === 0) {
+    return null;
+  }
+  
+  // Check if confidence is valid
+  if (!confidence || confidence === 0) {
+    return null;
+  }
+  
+  // Return AI Verified for any valid confidence level
+  return { label: "AI Verified", color: "green" };
 };
 
 export const getPriceDifferenceText = (askingPrice, aiPriceRange) => {
+  // Check if AI report is available
+  if (!aiPriceRange || !aiPriceRange.lowerBound || !aiPriceRange.upperBound || 
+      aiPriceRange.lowerBound === 0 || aiPriceRange.upperBound === 0) {
+    return null;
+  }
+
   const { lowerBound, upperBound } = aiPriceRange;
   const midPoint = (lowerBound + upperBound) / 2;
   
