@@ -456,12 +456,29 @@ const updateUser = async (req, res) => {
 
     const updateData = {};
     if (subscriptionTier) {
-      updateData.subscriptionTier = subscriptionTier;
-      // Set expiration date based on tier
-      if (subscriptionTier === 'premium' || subscriptionTier === 'pro') {
-        updateData.subscriptionExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+      // Normalize 'pro' to 'premium'
+      const normalizedTier = subscriptionTier === 'pro' ? 'premium' : subscriptionTier;
+      const tierChanged = normalizedTier !== user.subscriptionTier;
+      
+      updateData.subscriptionTier = normalizedTier;
+      
+      // When tier is set/changed, ALWAYS reset expiration to 30 days from now and reset counters
+      const now = new Date();
+      
+      if (normalizedTier !== 'free') {
+        // For paid tiers: set expiration to 30 days from now
+        const expirationDate = new Date(now);
+        expirationDate.setDate(expirationDate.getDate() + 30); // 30 days from now
+        updateData.subscriptionExpiresAt = expirationDate;
+        updateData.subscriptionTierChangedAt = now; // Always update tier change date
+        
+        // Reset monthly counter for paid tiers (will be handled after update)
       } else {
+        // For free tier: clear expiration
         updateData.subscriptionExpiresAt = null;
+        if (tierChanged) {
+          updateData.subscriptionTierChangedAt = now;
+        }
       }
     }
     if (typeof isVerified === 'boolean') updateData.isVerified = isVerified;
@@ -472,6 +489,20 @@ const updateUser = async (req, res) => {
       updateData,
       { new: true, runValidators: true }
     ).select('-password');
+
+    // Reset counters when tier is set/changed (for paid tiers)
+    if (subscriptionTier) {
+      const normalizedTier = subscriptionTier === 'pro' ? 'premium' : subscriptionTier;
+      const now = new Date();
+      
+      if (['basic', 'standard', 'premium', 'ultimate'].includes(normalizedTier)) {
+        // Always reset monthly counter when tier is set (even if same tier)
+        updatedUser.aiReportUsage.monthlyCount = 0;
+        updatedUser.aiReportUsage.lastMonthlyReset = now;
+        await updatedUser.save();
+        console.log(`Reset counters for ${normalizedTier} tier user. Expiration set to:`, updatedUser.subscriptionExpiresAt);
+      }
+    }
 
     // Create notification for tier change
     if (subscriptionTier && subscriptionTier !== user.subscriptionTier) {

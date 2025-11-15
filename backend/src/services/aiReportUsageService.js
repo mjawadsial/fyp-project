@@ -2,6 +2,18 @@ const User = require('../models/User');
 
 class AIReportUsageService {
   /**
+   * Normalize subscription tier (maps old 'pro' to 'premium')
+   * @param {string} tier - Subscription tier
+   * @returns {string} Normalized tier
+   */
+  normalizeTier(tier) {
+    if (tier === 'pro') {
+      return 'premium';
+    }
+    return tier;
+  }
+
+  /**
    * Check if user can generate AI report based on their subscription tier
    * @param {string} userId - User ID
    * @returns {Promise<Object>} Usage check result
@@ -18,8 +30,33 @@ class AIReportUsageService {
         };
       }
 
+      // Normalize tier before processing
+      const normalizedTier = this.normalizeTier(user.subscriptionTier);
+      if (normalizedTier !== user.subscriptionTier) {
+        user.subscriptionTier = normalizedTier;
+      }
+
       // Check if subscription is active
-      const isSubscriptionActive = user.subscriptionExpiresAt && new Date() < new Date(user.subscriptionExpiresAt);
+      let isSubscriptionActive = false;
+      
+      // For paid tiers, check if subscription is active
+      if (['basic', 'standard', 'premium', 'ultimate'].includes(user.subscriptionTier)) {
+        if (user.subscriptionExpiresAt) {
+          isSubscriptionActive = new Date() < new Date(user.subscriptionExpiresAt);
+        } else {
+          // If paid tier but no expiration date, set it to 30 days from now (shouldn't happen, but handle it)
+          console.warn(`User ${userId} has ${user.subscriptionTier} tier but no expiration date. Setting expiration to 30 days from now.`);
+          const now = new Date();
+          const expirationDate = new Date(now);
+          expirationDate.setDate(expirationDate.getDate() + 30);
+          user.subscriptionExpiresAt = expirationDate;
+          if (!user.subscriptionTierChangedAt) {
+            user.subscriptionTierChangedAt = now;
+          }
+          await user.save();
+          isSubscriptionActive = true;
+        }
+      }
       
       // Reset counters if needed
       await this.resetCountersIfNeeded(user);
@@ -27,143 +64,156 @@ class AIReportUsageService {
       // Check limits based on subscription tier
       switch (user.subscriptionTier) {
         case 'free':
-          // Free users: 5 AI reports lifetime
-          if (user.aiReportUsage.lifetimeCount >= 5) {
+          // Free users: 3 AI reports lifetime (matching Pricing.jsx)
+          if (user.aiReportUsage.lifetimeCount >= 3) {
             return {
               canGenerate: false,
-              reason: 'Lifetime limit reached (5 reports total)',
+              reason: 'Lifetime limit reached (3 reports total)',
               resetDate: null,
               tier: 'free',
-              limit: 5,
+              limit: 3,
               used: user.aiReportUsage.lifetimeCount
             };
           }
           return {
             canGenerate: true,
             tier: 'free',
-            limit: 5,
+            limit: 3,
             used: user.aiReportUsage.lifetimeCount,
-            remaining: 5 - user.aiReportUsage.lifetimeCount
+            remaining: 3 - user.aiReportUsage.lifetimeCount
           };
 
-        case 'basic': // $4.99 tier - 30 requests per month
+        case 'basic': // $4.99 tier - 10 requests per month (matching Pricing.jsx)
           if (!isSubscriptionActive) {
             return {
               canGenerate: false,
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'basic',
-              limit: 30
+              limit: 10
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 30) {
-            const nextReset = new Date(user.aiReportUsage.lastMonthlyReset);
-            nextReset.setMonth(nextReset.getMonth() + 1);
+          if (user.aiReportUsage.monthlyCount >= 10) {
+            // Use subscription expiration date instead of monthly reset
+            const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
+            if (!user.subscriptionExpiresAt) {
+              nextReset.setDate(nextReset.getDate() + 30);
+            }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (30 reports per month)',
+              reason: 'Monthly limit reached (10 reports per month)',
               resetDate: nextReset,
               tier: 'basic',
-              limit: 30,
+              limit: 10,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'basic',
-            limit: 30,
+            limit: 10,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 30 - user.aiReportUsage.monthlyCount
+            remaining: 10 - user.aiReportUsage.monthlyCount
           };
 
-        case 'standard': // $9.99 tier - 80 requests per month
+        case 'standard': // $9.99 tier - 25 requests per month (matching Pricing.jsx)
           if (!isSubscriptionActive) {
             return {
               canGenerate: false,
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'standard',
-              limit: 80
+              limit: 25
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 80) {
-            const nextReset = new Date(user.aiReportUsage.lastMonthlyReset);
-            nextReset.setMonth(nextReset.getMonth() + 1);
+          if (user.aiReportUsage.monthlyCount >= 25) {
+            // Use subscription expiration date instead of monthly reset
+            const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
+            if (!user.subscriptionExpiresAt) {
+              nextReset.setDate(nextReset.getDate() + 30);
+            }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (80 reports per month)',
+              reason: 'Monthly limit reached (25 reports per month)',
               resetDate: nextReset,
               tier: 'standard',
-              limit: 80,
+              limit: 25,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'standard',
-            limit: 80,
+            limit: 25,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 80 - user.aiReportUsage.monthlyCount
+            remaining: 25 - user.aiReportUsage.monthlyCount
           };
 
-        case 'premium': // $29.99 tier - 250 requests per month
+        case 'premium': // $29.99 tier - 70 requests per month (matching Pricing.jsx)
+        case 'pro': // Legacy tier - map to premium
           if (!isSubscriptionActive) {
             return {
               canGenerate: false,
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'premium',
-              limit: 250
+              limit: 70
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 250) {
-            const nextReset = new Date(user.aiReportUsage.lastMonthlyReset);
-            nextReset.setMonth(nextReset.getMonth() + 1);
+          if (user.aiReportUsage.monthlyCount >= 70) {
+            // Use subscription expiration date instead of monthly reset
+            const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
+            if (!user.subscriptionExpiresAt) {
+              nextReset.setDate(nextReset.getDate() + 30);
+            }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (250 reports per month)',
+              reason: 'Monthly limit reached (70 reports per month)',
               resetDate: nextReset,
               tier: 'premium',
-              limit: 250,
+              limit: 70,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'premium',
-            limit: 250,
+            limit: 70,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 250 - user.aiReportUsage.monthlyCount
+            remaining: 70 - user.aiReportUsage.monthlyCount
           };
 
-        case 'ultimate': // $49.99 tier - 400 requests per month
+        case 'ultimate': // $49.99 tier - 150 requests per month (matching Pricing.jsx)
           if (!isSubscriptionActive) {
             return {
               canGenerate: false,
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'ultimate',
-              limit: 400
+              limit: 150
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 400) {
-            const nextReset = new Date(user.aiReportUsage.lastMonthlyReset);
-            nextReset.setMonth(nextReset.getMonth() + 1);
+          if (user.aiReportUsage.monthlyCount >= 150) {
+            // Use subscription expiration date instead of monthly reset
+            const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
+            if (!user.subscriptionExpiresAt) {
+              nextReset.setDate(nextReset.getDate() + 30);
+            }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (400 reports per month)',
+              reason: 'Monthly limit reached (150 reports per month)',
               resetDate: nextReset,
               tier: 'ultimate',
-              limit: 400,
+              limit: 150,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'ultimate',
-            limit: 400,
+            limit: 150,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 400 - user.aiReportUsage.monthlyCount
+            remaining: 150 - user.aiReportUsage.monthlyCount
           };
 
         default:
@@ -199,6 +249,12 @@ class AIReportUsageService {
       // Reset counters if needed
       await this.resetCountersIfNeeded(user);
 
+      // Normalize tier before processing
+      const normalizedTier = this.normalizeTier(user.subscriptionTier);
+      if (normalizedTier !== user.subscriptionTier) {
+        user.subscriptionTier = normalizedTier;
+      }
+
       // Increment appropriate counter based on subscription tier
       if (user.subscriptionTier === 'free') {
         user.aiReportUsage.lifetimeCount += 1;
@@ -226,6 +282,12 @@ class AIReportUsageService {
    * @returns {Promise<void>}
    */
   async resetCountersIfNeeded(user) {
+    // Normalize tier before saving
+    const normalizedTier = this.normalizeTier(user.subscriptionTier);
+    if (normalizedTier !== user.subscriptionTier) {
+      user.subscriptionTier = normalizedTier;
+    }
+
     const now = new Date();
     let needsSave = false;
 
@@ -274,16 +336,39 @@ class AIReportUsageService {
    */
   async getUsageInfo(userId) {
     try {
-      const user = await User.findById(userId).select('subscriptionTier subscriptionExpiresAt aiReportUsage');
+      const user = await User.findById(userId).select('subscriptionTier subscriptionExpiresAt subscriptionTierChangedAt aiReportUsage');
       
       if (!user) {
         return null;
       }
 
+      // Normalize tier before processing
+      const normalizedTier = this.normalizeTier(user.subscriptionTier);
+      if (normalizedTier !== user.subscriptionTier) {
+        user.subscriptionTier = normalizedTier;
+      }
+
       // Reset counters if needed
       await this.resetCountersIfNeeded(user);
 
-      const isSubscriptionActive = user.subscriptionExpiresAt && new Date() < new Date(user.subscriptionExpiresAt);
+      // Check if subscription is active (for paid tiers)
+      let isSubscriptionActive = false;
+      if (['basic', 'standard', 'premium', 'ultimate'].includes(user.subscriptionTier)) {
+        if (user.subscriptionExpiresAt) {
+          isSubscriptionActive = new Date() < new Date(user.subscriptionExpiresAt);
+        } else {
+          // If paid tier but no expiration date, set it to 30 days from now
+          const now = new Date();
+          const expirationDate = new Date(now);
+          expirationDate.setDate(expirationDate.getDate() + 30);
+          user.subscriptionExpiresAt = expirationDate;
+          if (!user.subscriptionTierChangedAt) {
+            user.subscriptionTierChangedAt = now;
+          }
+          await user.save();
+          isSubscriptionActive = true;
+        }
+      }
 
       const limits = this.getLimitsForTier(user.subscriptionTier);
       let message = '';
@@ -307,6 +392,17 @@ class AIReportUsageService {
         }
       }
 
+      // Calculate expiration date: 30 days from tier change date (or use subscriptionExpiresAt if set)
+      let expirationDate = null;
+      if (user.subscriptionTier !== 'free') {
+        if (user.subscriptionTierChangedAt) {
+          expirationDate = new Date(user.subscriptionTierChangedAt);
+          expirationDate.setDate(expirationDate.getDate() + 30); // 30 days from tier change
+        } else if (user.subscriptionExpiresAt) {
+          expirationDate = user.subscriptionExpiresAt;
+        }
+      }
+
       return {
         tier: user.subscriptionTier,
         isActive: isSubscriptionActive,
@@ -317,6 +413,8 @@ class AIReportUsageService {
         dailyCount: user.aiReportUsage.dailyCount,
         lastMonthlyReset: user.aiReportUsage.lastMonthlyReset,
         lastDailyReset: user.aiReportUsage.lastDailyReset,
+        subscriptionExpiresAt: expirationDate,
+        subscriptionTierChangedAt: user.subscriptionTierChangedAt,
         limits
       };
     } catch (error) {
@@ -334,33 +432,34 @@ class AIReportUsageService {
     switch (tier) {
       case 'free':
         return {
-          lifetime: 5,
+          lifetime: 3,
           monthly: null,
-          description: '5 AI reports lifetime'
+          description: '3 AI reports lifetime'
         };
       case 'basic':
         return {
           lifetime: null,
-          monthly: 30,
-          description: '30 AI reports per month'
+          monthly: 10,
+          description: '10 AI reports per month'
         };
       case 'standard':
         return {
           lifetime: null,
-          monthly: 80,
-          description: '80 AI reports per month'
+          monthly: 25,
+          description: '25 AI reports per month'
         };
       case 'premium':
+      case 'pro': // Legacy tier - map to premium
         return {
           lifetime: null,
-          monthly: 250,
-          description: '250 AI reports per month'
+          monthly: 70,
+          description: '70 AI reports per month'
         };
       case 'ultimate':
         return {
           lifetime: null,
-          monthly: 400,
-          description: '400 AI reports per month'
+          monthly: 150,
+          description: '150 AI reports per month'
         };
       default:
         return {

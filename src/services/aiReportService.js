@@ -87,22 +87,34 @@ class AIReportService {
       let remaining = 0;
       let resetDate = null;
       let message = '';
+      const limits = usageInfo.limits || {};
 
       switch (usageInfo.tier) {
         case 'free':
-          remaining = 5 - usageInfo.lifetimeCount;
-          message = `${remaining} of 5 lifetime generations remaining`;
+          remaining = (limits.lifetime || 3) - (usageInfo.lifetimeCount || 0);
+          message = `${remaining} of ${limits.lifetime || 3} lifetime generations remaining`;
           break;
+        case 'basic':
+        case 'standard':
         case 'premium':
-          remaining = 3 - usageInfo.weeklyCount;
-          const nextReset = new Date(usageInfo.lastWeeklyReset);
-          nextReset.setDate(nextReset.getDate() + 7);
-          resetDate = nextReset;
-          message = `${remaining} of 3 weekly generations remaining (resets on ${nextReset.toLocaleDateString()})`;
-          break;
-        case 'pro':
-          remaining = 'unlimited';
-          message = 'Unlimited generations';
+        case 'ultimate':
+          const monthlyLimit = limits.monthly || 0;
+          const monthlyUsed = usageInfo.monthlyCount || 0;
+          remaining = monthlyLimit - monthlyUsed;
+          
+          // Use subscription expiration date (one month from tier change) instead of monthly reset
+          if (usageInfo.subscriptionExpiresAt) {
+            resetDate = new Date(usageInfo.subscriptionExpiresAt);
+            message = `${remaining} of ${monthlyLimit} monthly generations remaining (expires on ${resetDate.toLocaleDateString()})`;
+          } else if (usageInfo.lastMonthlyReset) {
+            // Fallback to monthly reset if expiration date not available
+            const nextReset = new Date(usageInfo.lastMonthlyReset);
+            nextReset.setMonth(nextReset.getMonth() + 1);
+            resetDate = nextReset;
+            message = `${remaining} of ${monthlyLimit} monthly generations remaining (resets on ${nextReset.toLocaleDateString()})`;
+          } else {
+            message = `${remaining} of ${monthlyLimit} monthly generations remaining`;
+          }
           break;
         default:
           remaining = 0;
@@ -114,7 +126,7 @@ class AIReportService {
         remaining,
         resetDate,
         message,
-        canGenerate: remaining !== 0,
+        canGenerate: usageInfo.canGenerate !== false && remaining > 0,
         usageInfo
       };
     } catch (error) {
@@ -129,19 +141,28 @@ class AIReportService {
    * @returns {string} Formatted message
    */
   formatUsageMessage(usageInfo) {
+    const limits = usageInfo.limits || {};
+    
     switch (usageInfo.tier) {
       case 'free':
-        const freeRemaining = 5 - usageInfo.lifetimeCount;
-        return `${freeRemaining} of 5 lifetime generations remaining`;
+        const freeRemaining = (limits.lifetime || 5) - (usageInfo.lifetimeCount || 0);
+        return `${freeRemaining} of ${limits.lifetime || 5} lifetime generations remaining`;
+      case 'basic':
+      case 'standard':
       case 'premium':
-        const premiumRemaining = 3 - usageInfo.weeklyCount;
-        const nextReset = new Date(usageInfo.lastWeeklyReset);
-        nextReset.setDate(nextReset.getDate() + 7);
-        return `${premiumRemaining} of 3 weekly generations remaining (resets on ${nextReset.toLocaleDateString()})`;
-      case 'pro':
-        return 'Unlimited generations';
+      case 'ultimate':
+        const monthlyLimit = limits.monthly || 0;
+        const monthlyUsed = usageInfo.monthlyCount || 0;
+        const monthlyRemaining = monthlyLimit - monthlyUsed;
+        
+        if (usageInfo.lastMonthlyReset) {
+          const nextReset = new Date(usageInfo.lastMonthlyReset);
+          nextReset.setMonth(nextReset.getMonth() + 1);
+          return `${monthlyRemaining} of ${monthlyLimit} monthly generations remaining (resets on ${nextReset.toLocaleDateString()})`;
+        }
+        return `${monthlyRemaining} of ${monthlyLimit} monthly generations remaining`;
       default:
-        return 'No generations available';
+        return usageInfo.message || 'No generations available';
     }
   }
 
@@ -151,13 +172,16 @@ class AIReportService {
    * @returns {boolean} True if limit reached
    */
   hasReachedLimit(usageInfo) {
+    const limits = usageInfo.limits || {};
+    
     switch (usageInfo.tier) {
       case 'free':
-        return usageInfo.lifetimeCount >= 5;
+        return (usageInfo.lifetimeCount || 0) >= (limits.lifetime || 5);
+      case 'basic':
+      case 'standard':
       case 'premium':
-        return usageInfo.weeklyCount >= 3;
-      case 'pro':
-        return false; // Unlimited
+      case 'ultimate':
+        return (usageInfo.monthlyCount || 0) >= (limits.monthly || 0);
       default:
         return true;
     }

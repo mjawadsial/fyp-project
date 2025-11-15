@@ -19,7 +19,6 @@ import NotificationsPage from './pages/NotificationsPage';
 import Pricing from './pages/Pricing';
 import AboutUs from './pages/AboutUs';
 import DiagnosticPanel from './components/DiagnosticPanel';
-import PriceTester from './pages/PriceTester';
 
 function App() {
   return (
@@ -81,7 +80,6 @@ function App() {
                     </ProtectedRoute>
                   } />
                   <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/price-tester" element={<PriceTester />} />
                   <Route path="/about" element={<AboutUs />} />
                 </Routes>
             </main>

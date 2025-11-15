@@ -51,44 +51,61 @@ const generateReport = async (req, res) => {
     // Increment usage counter
     await aiReportUsageService.incrementUsage(req.user._id);
     
+    let aiReport = null;
+    let reportId = null;
 
-    // Create AI report document
-    const aiReport = new AIReport({
-      listing: listingId || null, // null for pre-listing reports
-      generatedBy: req.user._id,
-      generationType: generationType,
-      vehicleInfo: aiReportData.vehicleInfo,
-      exteriorCondition: aiReportData.exteriorCondition,
-      interiorCondition: aiReportData.interiorCondition,
-      conditionScore: aiReportData.conditionScore,
-      priceAssessment: aiReportData.priceAssessment,
-      obdAnalysis: aiReportData.obdAnalysis,
-      summary: aiReportData.summary,
-      generatedAt: aiReportData.generatedAt,
-      imageCount: aiReportData.imageCount,
-      aiModel: aiReportData.aiModel,
-      odometerAnalysis: aiReportData.odometerAnalysis,
-      imageIntegrity: aiReportData.imageIntegrity,
-      individualImageAnalysis: aiReportData.individualImageAnalysis,
-      imageConsistencyCheck: aiReportData.imageConsistencyCheck,
-    });
+    // Only save to database if this is for an existing listing (post-listing generation)
+    // Pre-listing reports should NOT be saved until user clicks "Create Listing"
+    console.log('Report generation type:', generationType, 'Listing ID:', listingId);
+    if (listingId && generationType === 'post-listing') {
+      console.log('Saving report to database (post-listing)');
+      const reportPayload = {
+        listing: listingId,
+        generatedBy: req.user._id,
+        generationType,
+        vehicleInfo: aiReportData.vehicleInfo,
+        exteriorCondition: aiReportData.exteriorCondition,
+        interiorCondition: aiReportData.interiorCondition,
+        conditionScore: aiReportData.conditionScore,
+        priceAssessment: aiReportData.priceAssessment,
+        obdAnalysis: aiReportData.obdAnalysis,
+        summary: aiReportData.summary,
+        generatedAt: aiReportData.generatedAt,
+        imageCount: aiReportData.imageCount,
+        aiModel: aiReportData.aiModel,
+        odometerAnalysis: aiReportData.odometerAnalysis,
+        imageIntegrity: aiReportData.imageIntegrity,
+        individualImageAnalysis: aiReportData.individualImageAnalysis,
+        imageConsistencyCheck: aiReportData.imageConsistencyCheck,
+        priceBreakdown: aiReportData.priceBreakdown
+      };
 
-    await aiReport.save();
+      aiReport = await AIReport.findOneAndUpdate(
+        { listing: listingId },
+        { $set: reportPayload },
+        { new: true, upsert: true, setDefaultsOnInsert: true }
+      );
 
-    // If this is for an existing listing, update the listing with the report reference
-    if (listingId) {
+      // Update the listing with the report reference
       await Listing.findByIdAndUpdate(listingId, {
         aiReportId: aiReport._id,
         hasAIReport: true
       });
-    }
 
+      reportId = aiReport._id;
+    } else {
+      console.log('NOT saving report to database (pre-listing) - will be saved when listing is created');
+    }
+    // For pre-listing reports, don't save to DB - just return the data
+    // The report will be saved when the listing is created
+
+    console.log('Returning report data, reportId:', reportId);
     res.json({
       success: true,
       message: 'AI report generated successfully',
       data: {
         aiReport: aiReportData,
-        reportId: aiReport._id,
+        reportId: reportId, // null for pre-listing reports
         corrections: corrections,
         usageInfo: {
           tier: usageCheck.tier,
@@ -170,7 +187,7 @@ const getReportByListing = async (req, res) => {
 
     // Allow admins to view any report, and all authenticated users to view reports
     // Only generation is restricted by subscription tier
-    // All authenticated users (Free, Premium, Pro) can view AI reports on listings
+    // All authenticated users (Free, Basic, Standard, Premium, Ultimate) can view AI reports on listings
     
     res.json({
       success: true,

@@ -152,7 +152,15 @@ const aiReportSchema = new mongoose.Schema({
 });
 
 // Indexes for efficient queries
-aiReportSchema.index({ listing: 1 });
+aiReportSchema.index(
+  { listing: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      listing: { $exists: true, $ne: null }
+    }
+  }
+);
 aiReportSchema.index({ generatedBy: 1 });
 aiReportSchema.index({ generationType: 1 });
 aiReportSchema.index({ createdAt: -1 });

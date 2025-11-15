@@ -3,7 +3,7 @@ import axios from 'axios';
 // Create axios instance with base configuration
 const axiosInstance = axios.create({
   baseURL: 'http://localhost:5000/api',
-  timeout: 90000, // 90 seconds
+  timeout: 180000, // 180 seconds (3 minutes) - increased for AI report generation
 });
 
 // Request interceptor - add auth token to requests

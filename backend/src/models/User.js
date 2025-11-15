@@ -44,6 +44,10 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  subscriptionTierChangedAt: {
+    type: Date,
+    default: null
+  },
   verificationCode: {
     type: String,
     select: false
@@ -145,6 +149,14 @@ const userSchema = new mongoose.Schema({
   }
 }, {
   timestamps: true
+});
+
+// Normalize subscription tier before saving (convert 'pro' to 'premium')
+userSchema.pre('save', function(next) {
+  if (this.subscriptionTier === 'pro') {
+    this.subscriptionTier = 'premium';
+  }
+  next();
 });
 
 // Hash password before saving

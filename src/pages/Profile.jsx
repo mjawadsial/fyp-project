@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { mockAPI } from '../data/mockData';
 import { formatPrice, formatPriceLac } from '../utils/currency';
 import { getPriceLabel, getConfidenceLabel } from '../utils/priceAnalysis';
 import { useAuth } from '../contexts/AuthContext';
@@ -154,15 +153,12 @@ const Profile = () => {
               const data = await response.json();
               setUser(data.data.user);
             } else {
-              // Fallback to mock data if user not found
-              const mockUser = mockAPI.getUserById(id);
-              setUser(mockUser);
+              console.error('Failed to fetch user profile:', response.status);
+              setUser(null);
             }
           } catch (error) {
             console.error('Error fetching user profile:', error);
-            // Fallback to mock data
-            const mockUser = mockAPI.getUserById(id);
-            setUser(mockUser);
+            setUser(null);
           }
 
           // Fetch other user's listings

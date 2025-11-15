@@ -1,74 +1,10 @@
-const { Listing, User, Review } = require('../models');
+const { Listing, User, Review, AIReport } = require('../models');
 const visionService = require('../services/visionService');
 const priceScrapingService = require('../services/priceScrapingService');
 const aiReportService = require('../services/aiReportService');
 const typoCorrectionService = require('../services/typoCorrectionService');
 const aiReportUsageService = require('../services/aiReportUsageService');
-
-// Helper function to generate comprehensive AI report
-async function generateComprehensiveAIReport(listingId, listingData) {
-  try {
-    console.log('Generating comprehensive AI report for listing:', listingId);
-    
-    // Check if AI report service is available
-    if (!aiReportService.isReady()) {
-      console.log('AI report service not available, skipping AI report generation');
-      return null;
-    }
-    
-    // Prepare car data for AI report generation
-    const carData = {
-      brand: listingData.brand,
-      model: listingData.model,
-      year: listingData.year,
-      mileage: listingData.mileage,
-      fuelType: listingData.fuelType,
-      transmission: listingData.transmission,
-      color: listingData.color,
-      location: listingData.location
-    };
-
-    // Generate comprehensive AI report
-    const aiReport = await aiReportService.generateVehicleReport(carData, listingData.images, listingData.obdData);
-
-
-    // Create AI report document
-    const { AIReport } = require('../models');
-    const aiReportDoc = new AIReport({
-      listing: listingId,
-      generatedBy: listingData.seller,
-      generationType: 'post-listing',
-      vehicleInfo: aiReport.vehicleInfo,
-      exteriorCondition: aiReport.exteriorCondition,
-      interiorCondition: aiReport.interiorCondition,
-      conditionScore: aiReport.conditionScore,
-      priceAssessment: aiReport.priceAssessment,
-      obdAnalysis: aiReport.obdAnalysis,
-      summary: aiReport.summary,
-      generatedAt: aiReport.generatedAt,
-      imageCount: aiReport.imageCount,
-      aiModel: aiReport.aiModel,
-    });
-
-    await aiReportDoc.save();
-
-    // Update listing with AI report reference
-    await Listing.findByIdAndUpdate(
-      listingId,
-      {
-        aiReportId: aiReportDoc._id,
-        hasAIReport: true
-      }
-    );
-
-    console.log('Comprehensive AI report generated successfully for listing:', listingId);
-    return aiReport;
-  } catch (error) {
-    console.error('Error generating comprehensive AI report:', error);
-    // Don't throw error to avoid breaking the listing creation process
-    return null;
-  }
-}
+const { deleteImage, getPublicIdFromUrl } = require('../utils/cloudinary');
 
 // Helper function to process images with AI
 async function processImagesWithAI(listingId, images) {
@@ -339,24 +275,60 @@ const createListing = async (req, res) => {
       listingData.obdData = null;
     }
 
-    // Handle AI report ID if provided
+    // Handle AI report - either save new report or link existing one
+    let aiReportId = null;
+    
     if (req.body.aiReportId) {
+      // Existing report ID provided - just link it
       listingData.aiReportId = req.body.aiReportId;
       listingData.hasAIReport = true;
+      aiReportId = req.body.aiReportId;
+    } else if (req.body.aiReportData) {
+      // Pre-listing report data provided - save it now
+      try {
+        const { AIReport } = require('../models');
+        // Parse JSON string if it's a string (FormData sends JSON as string)
+        let aiReportData = req.body.aiReportData;
+        if (typeof aiReportData === 'string') {
+          try {
+            aiReportData = JSON.parse(aiReportData);
+          } catch (parseError) {
+            console.error('Error parsing aiReportData JSON:', parseError);
+            throw new Error('Invalid AI report data format');
+          }
+        }
+        
+        const aiReportPayload = {
+          listing: null, // Will be set after listing creation
+          generatedBy: req.user._id,
+          generationType: 'pre-listing',
+          ...aiReportData
+        };
+        
+        const savedReport = await AIReport.create(aiReportPayload);
+        aiReportId = savedReport._id;
+        listingData.aiReportId = aiReportId;
+        listingData.hasAIReport = true;
+        console.log('Pre-listing AI report saved:', aiReportId);
+      } catch (error) {
+        console.error('Error saving pre-listing AI report:', error);
+        // Don't fail listing creation if report save fails
+      }
     }
 
     console.log('Creating listing with data:', JSON.stringify(listingData, null, 2));
     const listing = await Listing.create(listingData);
     console.log('Listing created successfully:', listing._id);
 
-    // If AI report ID is provided, update the AI report to link it to this listing
-    if (req.body.aiReportId) {
+    // Link AI report to listing if we have one
+    if (aiReportId) {
       try {
         const { AIReport } = require('../models');
-        await AIReport.findByIdAndUpdate(req.body.aiReportId, {
-          listing: listing._id
+        await AIReport.findByIdAndUpdate(aiReportId, {
+          listing: listing._id,
+          generationType: 'post-listing' // Update to post-listing since listing now exists
         });
-        console.log('AI report linked to listing:', req.body.aiReportId);
+        console.log('AI report linked to listing:', aiReportId);
       } catch (error) {
         console.error('Error linking AI report to listing:', error);
         // Don't fail the listing creation if AI report linking fails
@@ -366,11 +338,6 @@ const createListing = async (req, res) => {
     // Process images with AI asynchronously (don't block response)
     processImagesWithAI(listing._id, listingData.images).catch(error => {
       console.error('AI processing error:', error);
-    });
-
-    // Generate comprehensive AI report asynchronously (don't block response)
-    generateComprehensiveAIReport(listing._id, listingData).catch(error => {
-      console.error('Comprehensive AI report generation error:', error);
     });
 
     // Update user stats
@@ -525,6 +492,32 @@ const deleteListing = async (req, res) => {
 
     // Delete associated reviews first
     await Review.deleteMany({ listing: listing._id });
+
+    // Delete associated AI report if it exists
+    await AIReport.deleteMany({ listing: listing._id });
+
+    // Collect Cloudinary image public IDs
+    const imageUrls = [
+      listing.images?.dashboard,
+      ...Object.values(listing.images?.exterior || {}),
+      ...Object.values(listing.images?.interior || {})
+    ].filter(Boolean);
+
+    const cloudinaryPublicIds = imageUrls
+      .map(url => (typeof url === 'string' && url.includes('res.cloudinary.com') ? getPublicIdFromUrl(url) : null))
+      .filter(Boolean);
+
+    if (cloudinaryPublicIds.length > 0) {
+      const deletionResults = await Promise.allSettled(
+        cloudinaryPublicIds.map(publicId => deleteImage(publicId))
+      );
+
+      deletionResults.forEach((result, index) => {
+        if (result.status === 'rejected' || result.value === false) {
+          console.error(`Failed to delete Cloudinary asset: ${cloudinaryPublicIds[index]}`, result.reason || '');
+        }
+      });
+    }
 
     // Delete the listing
     await Listing.findByIdAndDelete(req.params.id);

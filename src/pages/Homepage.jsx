@@ -1,20 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axiosInstance from '../utils/axiosConfig';
-import { mockAPI } from '../data/mockData';
-import { formatPrice, formatPriceLac } from '../utils/currency';
-import { getPriceLabel, getConfidenceLabel } from '../utils/priceAnalysis';
 
 const Homepage = () => {
-  const [topListings, setTopListings] = useState([]);
   const [totalListings, setTotalListings] = useState(0);
-
-  // Get top 6 listings for the homepage
-  useEffect(() => {
-    mockAPI.getListings().then(listings => {
-      setTopListings(listings.slice(0, 6));
-    });
-  }, []);
 
   // Fetch total listings count (active and sold only)
   useEffect(() => {

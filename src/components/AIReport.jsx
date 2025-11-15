@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
 const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false }) => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -68,10 +68,147 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
   const odometerAnalysis = safeGet(aiReport, 'odometerAnalysis', {});
   const imageIntegrity = safeGet(aiReport, 'imageIntegrity', {});
   const individualImageAnalysis = safeGet(aiReport, 'individualImageAnalysis', {});
+  const normalizeImageKey = (key, fallbackIndex = null) => {
+    if (!key && fallbackIndex !== null) {
+      return `Image ${fallbackIndex + 1}`;
+    }
+    if (typeof key !== 'string') {
+      return fallbackIndex !== null ? `Image ${fallbackIndex + 1}` : 'Image';
+    }
+    const cleanedKey = key
+      .replace(/[_\-]+/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleanedKey) {
+      return fallbackIndex !== null ? `Image ${fallbackIndex + 1}` : 'Image';
+    }
+    return cleanedKey
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
+  const extractDescription = (value) => {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) {
+      return value
+        .map(item => extractDescription(item))
+        .filter(Boolean)
+        .join(' ');
+    }
+    if (typeof value === 'object') {
+      const prioritizedKeys = ['description', 'analysis', 'summary', 'details', 'text', 'content', 'value'];
+      for (const key of prioritizedKeys) {
+        if (typeof value[key] === 'string' && value[key].trim()) {
+          return value[key];
+        }
+      }
+      // Fallback: first string value in object
+      for (const val of Object.values(value)) {
+        const extracted = extractDescription(val);
+        if (extracted) return extracted;
+      }
+    }
+    return '';
+  };
+
+  const toPlainObject = (value) => {
+    if (!value) return null;
+    if (value instanceof Map) {
+      const obj = {};
+      value.forEach((mapVal, key) => {
+        obj[key] = mapVal;
+      });
+      return obj;
+    }
+    if (typeof value.toJSON === 'function') {
+      try {
+        return value.toJSON();
+      } catch (error) {
+        console.warn('Failed to convert value with toJSON()', error);
+      }
+    }
+    if (typeof value.toObject === 'function') {
+      try {
+        return value.toObject();
+      } catch (error) {
+        console.warn('Failed to convert value with toObject()', error);
+      }
+    }
+    return value;
+  };
+
+  const normalizedIndividualImageAnalysis = useMemo(() => {
+    if (!individualImageAnalysis) {
+      return [];
+    }
+
+    let entries = [];
+    const analysisValue = toPlainObject(individualImageAnalysis);
+
+    if (Array.isArray(analysisValue)) {
+      entries = analysisValue
+        .map((item, index) => {
+          if (item == null) return null;
+          if (typeof item === 'string') {
+            return {
+              key: `image_${index}`,
+              label: normalizeImageKey(null, index),
+              description: item
+            };
+          }
+          if (typeof item === 'object') {
+            const key = item.imageType || item.type || item.label || `image_${index}`;
+            const description = extractDescription(item);
+            if (!description) return null;
+            return {
+              key,
+              label: normalizeImageKey(key, index),
+              description
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+    } else if (analysisValue && typeof analysisValue === 'object') {
+      const processedKeys = new Set();
+
+      const addEntry = (rawKey, value, index) => {
+        if (processedKeys.has(rawKey)) return;
+        processedKeys.add(rawKey);
+        const description = extractDescription(value);
+        if (!description) return;
+        entries.push({
+          key: rawKey || `image_${index}`,
+          label: normalizeImageKey(rawKey, index),
+          description
+        });
+      };
+
+      Object.entries(analysisValue).forEach(([key, value], index) => addEntry(key, value, index));
+
+      // Fallback for non-enumerable properties (common with Mongoose docs)
+      for (const key in analysisValue) {
+        addEntry(key, analysisValue[key], entries.length);
+      }
+    } else if (typeof analysisValue === 'string') {
+      entries = [{
+        key: 'image',
+        label: 'Image Analysis',
+        description: analysisValue
+      }];
+    }
+
+    return entries;
+  }, [individualImageAnalysis]);
+
   const imageConsistencyCheck = safeGet(aiReport, 'imageConsistencyCheck', {});
   const summary = safeGet(aiReport, 'summary', 'No summary available');
   const generatedAt = safeGet(aiReport, 'generatedAt', new Date());
-  const aiModel = safeGet(aiReport, 'aiModel', 'AI Analysis');
+  // Always show "UCM AI" to users instead of the actual model name
+  const aiModel = 'UCM AI';
   const imageCount = safeGet(aiReport, 'imageCount', 0);
   const priceBreakdown = safeGet(aiReport, 'priceBreakdown', null);
 
@@ -481,15 +618,15 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
                 </h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {individualImageAnalysis && Object.keys(individualImageAnalysis).length > 0 ? (
-                    Object.entries(individualImageAnalysis).map(([imageType, description]) => (
-                      <div key={imageType} className="rounded-lg p-4" style={{
+                  {normalizedIndividualImageAnalysis.length > 0 ? (
+                    normalizedIndividualImageAnalysis.map(({ key, label, description }) => (
+                      <div key={key} className="rounded-lg p-4" style={{
                         background: 'var(--surface)',
                         border: '2px solid var(--border)',
                         marginBottom: '8px'
                       }}>
                         <h4 className="font-medium mb-2 capitalize" style={{color: 'var(--text)'}}>
-                          {imageType.replace(/([A-Z])/g, ' $1').trim()}
+                          {label}
                         </h4>
                         <p className="text-sm" style={{color: 'var(--subtext)'}}>
                           {description || 'No analysis available for this image'}

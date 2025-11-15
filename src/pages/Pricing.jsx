@@ -13,7 +13,7 @@ const Pricing = () => {
         'Basic search filters',
         'View AI price estimates',
         'Contact sellers',
-        '5 AI reports lifetime'
+        '3 AI reports lifetime'
       ],
       limitations: [
         'Limited AI report details',
@@ -31,7 +31,7 @@ const Pricing = () => {
       description: 'Great for occasional users',
       features: [
         'Everything in Free',
-        '30 AI reports per month',
+        '10 AI reports per month',
         'Full AI condition reports',
         'Detailed damage analysis',
         'OBD-II data insights'
@@ -49,7 +49,7 @@ const Pricing = () => {
       description: 'Ideal for regular car buyers',
       features: [
         'Everything in Basic',
-        '80 AI reports per month',
+        '25 AI reports per month',
         'Priority support',
         'Advanced search filters',
         'Detailed analytics'
@@ -67,7 +67,7 @@ const Pricing = () => {
       description: 'For car dealers and professionals',
       features: [
         'Everything in Standard',
-        '250 AI reports per month',
+        '70 AI reports per month',
         'Bulk listing management',
         'Advanced analytics dashboard',
         'Export reports to PDF'
@@ -85,7 +85,7 @@ const Pricing = () => {
       description: 'Maximum capacity for power users',
       features: [
         'Everything in Premium',
-        '400 AI reports per month',
+        '150 AI reports per month',
         'White-label options',
         'API access',
         'Dedicated support'
@@ -106,8 +106,7 @@ const Pricing = () => {
         'Custom AI report allocation',
         'Dedicated account manager',
         'Custom integrations',
-        'Priority API access',
-        'SLA guarantees'
+        'Peace of mind'
       ],
       limitations: [],
       buttonText: 'Contact Sales',

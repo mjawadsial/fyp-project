@@ -90,12 +90,16 @@ const AIReportConfirmModal = ({
                 </span>
               </div>
               <p className="text-sm font-medium mt-1" style={{ color: 'var(--subtext)' }}>
-                {usageInfo?.message || 'Loading usage information...'}
+                {usageInfo?.message || usageInfo?.usageInfo?.message || 'Loading usage information...'}
               </p>
-              {usageInfo?.resetDate && (
+              {(usageInfo?.resetDate || usageInfo?.usageInfo?.subscriptionExpiresAt) && (
                 <p className="text-xs mt-2 font-medium" style={{ color: 'var(--subtext)' }}>
                   <i className="fas fa-calendar mr-1"></i>
-                  Resets on {formatResetDate(usageInfo.resetDate)}
+                  {usageInfo?.resetDate 
+                    ? `Expires on ${formatResetDate(usageInfo.resetDate)}`
+                    : usageInfo?.usageInfo?.subscriptionExpiresAt
+                      ? `Expires on ${formatResetDate(usageInfo.usageInfo.subscriptionExpiresAt)}`
+                      : ''}
                 </p>
               )}
             </div>

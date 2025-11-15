@@ -554,8 +554,11 @@ const AdminDashboard = () => {
                                   </span>
                                   <span className={`px-2 py-1 text-xs rounded-full ${
                                     user.subscriptionTier === 'free' ? 'bg-gray-800/50 text-gray-300 border border-gray-600/30' :
-                                    user.subscriptionTier === 'premium' ? 'bg-blue-900/30 text-blue-300 border border-blue-600/30' :
-                                    'bg-purple-900/30 text-purple-300 border border-purple-600/30'
+                                    user.subscriptionTier === 'basic' ? 'bg-blue-900/30 text-blue-300 border border-blue-600/30' :
+                                    user.subscriptionTier === 'standard' ? 'bg-green-900/30 text-green-300 border border-green-600/30' :
+                                    user.subscriptionTier === 'premium' ? 'bg-purple-900/30 text-purple-300 border border-purple-600/30' :
+                                    user.subscriptionTier === 'ultimate' ? 'bg-orange-900/30 text-orange-300 border border-orange-600/30' :
+                                    'bg-gray-800/50 text-gray-300 border border-gray-600/30'
                                   }`}>
                                     {user.subscriptionTier?.charAt(0).toUpperCase() + user.subscriptionTier?.slice(1) || 'Free'}
                                   </span>
@@ -584,8 +587,10 @@ const AdminDashboard = () => {
                               className="px-3 py-2 border border-gray-600 rounded-lg bg-gray-800 text-white text-sm focus:border-[#A8FF5A] focus:ring-1 focus:ring-[#A8FF5A]"
                             >
                               <option value="free">Free</option>
-                              <option value="premium">Premium ($2)</option>
-                              <option value="pro">Pro ($5)</option>
+                              <option value="basic">Basic ($4.99)</option>
+                              <option value="standard">Standard ($9.99)</option>
+                              <option value="premium">Premium ($29.99)</option>
+                              <option value="ultimate">Ultimate ($49.99)</option>
                             </select>
                             <button
                               onClick={() => handleToggleVerification(user._id, !user.isVerified)}

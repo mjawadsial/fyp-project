@@ -167,10 +167,16 @@ class AIReportService {
       if (report.interiorCondition.overall) {
         report.interiorCondition.overall = ensureValidCondition(report.interiorCondition.overall);
       }
-      // Ensure other interior fields are strings
-      if (!report.interiorCondition.seats) report.interiorCondition.seats = 'Not assessed';
-      if (!report.interiorCondition.dashboard) report.interiorCondition.dashboard = 'Not assessed';
-      if (!report.interiorCondition.steering) report.interiorCondition.steering = 'Not assessed';
+      // Only set fallback if field is completely missing (don't override AI analysis)
+      if (!report.interiorCondition.seats || typeof report.interiorCondition.seats !== 'string') {
+        report.interiorCondition.seats = 'Not assessed';
+      }
+      if (!report.interiorCondition.dashboard || typeof report.interiorCondition.dashboard !== 'string') {
+        report.interiorCondition.dashboard = 'Not assessed';
+      }
+      if (!report.interiorCondition.steering || typeof report.interiorCondition.steering !== 'string') {
+        report.interiorCondition.steering = 'Not assessed';
+      }
       if (!Array.isArray(report.interiorCondition.damage)) {
         report.interiorCondition.damage = [];
       }
@@ -244,10 +250,10 @@ class AIReportService {
   }
 
   /**
-   * Call OpenRouter API for image analysis with GPT-4o, fallback to Claude
+   * Call OpenRouter API for image analysis with free models, trying in order until one succeeds
    * @param {Array} imageUrls - Array of image URLs to analyze
    * @param {string} prompt - Prompt for the AI
-   * @returns {Promise<Object>} AI response
+   * @returns {Promise<Object>} Object with content and modelName
    */
   async callOpenRouterAPI(imageUrls, prompt) {
     if (!this.isInitialized) {
@@ -272,37 +278,57 @@ class AIReportService {
       });
     });
 
-    // Try Gemini 2.5 Flash first (primary model for image analysis and report generation)
-    try {
-      const response = await axios.post(
-        `${this.baseUrl}/chat/completions`,
-        {
-          model: "google/gemini-2.5-flash",
-          messages: [
-            {
-              role: "user",
-              content: content
-            }
-          ],
-          max_tokens: 4000,
-          temperature: 0.1
-        },
-        {
-          headers: {
-            'Authorization': `Bearer ${this.apiKey}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': 'http://localhost:5000',
-            'X-Title': 'Car Purchase System'
-          }
-        }
-      );
+    // Use only Gemini 2.5 Flash as requested
+    const freeModels = [
+      'google/gemini-2.5-flash'
+    ];
 
-      console.log('Gemini 2.5 Flash primary model successful for AI report generation');
-      return response.data.choices[0].message.content;
-    } catch (geminiError) {
-      console.error('Gemini 2.5 Flash failed for AI report:', geminiError.message);
-      throw new Error('AI model failed');
+    let lastError = null;
+
+    // Try each model in order until one succeeds
+    for (let i = 0; i < freeModels.length; i++) {
+      const model = freeModels[i];
+      try {
+        console.log(`Trying model ${i + 1}/${freeModels.length}: ${model}`);
+        const response = await axios.post(
+          `${this.baseUrl}/chat/completions`,
+          {
+            model: model,
+            messages: [
+              {
+                role: "user",
+                content: content
+              }
+            ],
+            max_tokens: 4000,
+            temperature: 0.1
+          },
+          {
+            headers: {
+              'Authorization': `Bearer ${this.apiKey}`,
+              'Content-Type': 'application/json',
+              'HTTP-Referer': 'http://localhost:5000',
+              'X-Title': 'Car Purchase System'
+            },
+            timeout: 120000 // 120 seconds timeout for image analysis
+          }
+        );
+
+        console.log(`Model ${model} successful for AI report generation`);
+        return {
+          content: response.data.choices[0].message.content,
+          modelName: model
+        };
+      } catch (error) {
+        console.error(`Model ${model} failed:`, error.message);
+        lastError = error;
+        // Continue to next model
+        continue;
+      }
     }
+
+    // If all models failed, throw error
+    throw new Error(`All AI models failed. Last error: ${lastError?.message || 'Unknown error'}`);
   }
 
   /**
@@ -494,12 +520,28 @@ class AIReportService {
         console.log('First image preview:', imageUrls[0].substring(0, 100) + '...');
       }
 
-      // Get real market prices first
-      console.log('Fetching real market prices...');
-      const priceData = await priceScrapingService.scrapeCarPrices(carData);
-      console.log('Price data received:', priceData);
+      // Get real market prices once (cache key based on car data)
+      const priceCacheKey = `${carData.brand}-${carData.model}-${carData.year}`;
+      if (!this._priceCache) this._priceCache = new Map();
+      
+      let priceData;
+      if (this._priceCache.has(priceCacheKey)) {
+        console.log('Using cached price data');
+        priceData = this._priceCache.get(priceCacheKey);
+      } else {
+        console.log('Fetching real market prices...');
+        priceData = await priceScrapingService.scrapeCarPrices(carData);
+        console.log('Price data received:', priceData);
+        // Cache for 5 minutes
+        this._priceCache.set(priceCacheKey, priceData);
+        setTimeout(() => this._priceCache.delete(priceCacheKey), 5 * 60 * 1000);
+      }
 
       const prompt = `
+        CRITICAL: You MUST analyze the actual images provided. DO NOT use generic descriptions or fallback data. 
+        Describe EXACTLY what you see in each image. If you cannot see something clearly, say so explicitly.
+        DO NOT make up or hallucinate details. Base your analysis ONLY on what is visible in the images.
+        
         Analyze these car images and generate a comprehensive vehicle condition report.
         
         Car Information:
@@ -647,14 +689,15 @@ class AIReportService {
         - Note any suspicious elements that might indicate fake images
         
         **REAL MARKET PRICE DATA:**
-        - Scraped Base Price: ${priceData.scrapedBasePrice} PKR
-        - Suggested Price: ${priceData.suggestedPrice} PKR
-        - Confidence Range: ${priceData.confidenceRange.min} - ${priceData.confidenceRange.max} PKR
+        ${priceData && priceData.scrapedBasePrice && priceData.scrapedBasePrice > 0 ? `
+        - Scraped Base Price: ${priceData.scrapedBasePrice.toLocaleString()} PKR
+        - Suggested Price: ${priceData.suggestedPrice ? priceData.suggestedPrice.toLocaleString() : priceData.scrapedBasePrice.toLocaleString()} PKR
+        - Confidence Range: ${priceData.confidenceRange?.min ? priceData.confidenceRange.min.toLocaleString() : 'N/A'} - ${priceData.confidenceRange?.max ? priceData.confidenceRange.max.toLocaleString() : 'N/A'} PKR
         
         **PRICING INSTRUCTIONS:**
         - Use the REAL market price data provided above as your base
-        - For a ${carData.year} ${carData.brand} ${carData.model}, the market price should be around ${priceData.scrapedBasePrice} PKR
-        - **CRITICAL**: Use the actual scraped price (${priceData.scrapedBasePrice} PKR) as your market price
+        - For a ${carData.year} ${carData.brand} ${carData.model}, the market price should be around ${priceData.scrapedBasePrice.toLocaleString()} PKR
+        - **CRITICAL**: Use the actual scraped price (${priceData.scrapedBasePrice.toLocaleString()} PKR) as your market price
         - Provide a REALISTIC price range with DIFFERENT minimum and maximum values
         - Minimum price should be 10-15% below the scraped market price
         - Maximum price should be 5-10% above the scraped market price
@@ -662,14 +705,24 @@ class AIReportService {
         - Apply condition adjustments: Excellent: +5%, Good: 0%, Fair: -10%, Poor: -20%
         - Use Pakistani Rupees (PKR) as currency
         - **USE THE REAL SCRAPED PRICE - DO NOT ESTIMATE!**
+        ` : `
+        **PRICING INSTRUCTIONS (Market data unavailable - estimate based on vehicle specs):**
+        - For a ${carData.year} ${carData.brand} ${carData.model} in Pakistan
+        - Consider: Year (${carData.year}), Mileage (${carData.mileage} km), Fuel Type (${carData.fuelType}), Transmission (${carData.transmission})
+        - Research typical market prices for this vehicle in Pakistan
+        - Provide a realistic price range based on vehicle condition
+        - Apply condition adjustments: Excellent: +5%, Good: 0%, Fair: -10%, Poor: -20%
+        - Use Pakistani Rupees (PKR) as currency
+        - Provide MINIMUM and MAXIMUM values that differ by at least 15-25%
+        `}
         
         IMPORTANT: Include the OBD-II analysis data in your response. If OBD data is available, 
         factor it into the condition assessment and pricing. OBD issues should lower the condition score.
       `;
 
       let report = null;
-      const response = await this.callOpenRouterAPI(imageUrls, prompt);
-      report = this.extractJSONFromResponse(response);
+      const apiResponse = await this.callOpenRouterAPI(imageUrls, prompt);
+      report = this.extractJSONFromResponse(apiResponse.content);
       
       if (report && typeof report === 'object') {
         // Sanitize the report data to ensure schema compliance
@@ -679,8 +732,12 @@ class AIReportService {
         sanitizedReport.obdAnalysis = obdAnalysis;
         
         // Integrate CSE base price and penalty breakdown
-        const basePrice = Number(priceData?.scrapedBasePrice || priceData?.suggestedPrice || 0);
-        const overallScore = sanitizedReport?.conditionScore?.overall;
+        // Use AI-provided price if available, otherwise fall back to scraped price
+        const aiMarketPrice = sanitizedReport?.priceAssessment?.marketPrice;
+        const scrapedPrice = Number(priceData?.scrapedBasePrice || priceData?.suggestedPrice || 0);
+        const basePrice = aiMarketPrice && aiMarketPrice > 0 ? aiMarketPrice : scrapedPrice;
+        
+        const overallScore = sanitizedReport?.conditionScore?.overall || 7.5;
         const priceBreakdown = this.calculatePricePenalties(
           carData,
           images,
@@ -691,20 +748,34 @@ class AIReportService {
 
         // Update priceAssessment to reflect deductions and final range around final price
         if (!sanitizedReport.priceAssessment) sanitizedReport.priceAssessment = {};
-        sanitizedReport.priceAssessment.marketPrice = priceBreakdown.baseMarketPrice;
+        
+        // Use AI-provided market price if available and valid, otherwise use calculated base
+        sanitizedReport.priceAssessment.marketPrice = (aiMarketPrice && aiMarketPrice > 0) 
+          ? aiMarketPrice 
+          : priceBreakdown.baseMarketPrice;
+        
+        // Use AI-provided range if available and valid, otherwise calculate from breakdown
+        if (sanitizedReport.priceAssessment.suggestedRange && 
+            sanitizedReport.priceAssessment.suggestedRange.min > 0 && 
+            sanitizedReport.priceAssessment.suggestedRange.max > 0 &&
+            sanitizedReport.priceAssessment.suggestedRange.max > sanitizedReport.priceAssessment.suggestedRange.min) {
+          // AI provided valid range, keep it
+        } else {
+          // No valid range from AI, calculate from breakdown
+          const finalPrice = priceBreakdown.finalSuggestedPrice;
+          sanitizedReport.priceAssessment.suggestedRange = {
+            min: Math.max(0, Math.floor(finalPrice * 0.9)),
+            max: Math.max(0, Math.floor(finalPrice * 1.1))
+          };
+        }
+        
         // Use negative conditionAdjustment to reflect deductions (percent-only components)
         const percentOnlyTotal = priceBreakdown.percentageBreakdown.damageImpact
           + priceBreakdown.percentageBreakdown.obdImpact
           + priceBreakdown.percentageBreakdown.missingImagesImpact
           + priceBreakdown.percentageBreakdown.missingOBDImpact;
         sanitizedReport.priceAssessment.conditionAdjustment = -Math.round(percentOnlyTotal);
-        // Suggest range ±10% around final suggested price
-        const finalPrice = priceBreakdown.finalSuggestedPrice;
-        sanitizedReport.priceAssessment.suggestedRange = {
-          min: Math.max(0, Math.floor(finalPrice * 0.9)),
-          max: Math.max(0, Math.floor(finalPrice * 1.1))
-        };
-        sanitizedReport.priceAssessment.confidence = 0.75;
+        sanitizedReport.priceAssessment.confidence = sanitizedReport.priceAssessment.confidence || 0.75;
 
         // Attach full breakdown
         sanitizedReport.priceBreakdown = priceBreakdown;
@@ -712,7 +783,7 @@ class AIReportService {
         // Add metadata
         sanitizedReport.generatedAt = new Date().toISOString();
         sanitizedReport.imageCount = imageUrls.length;
-        sanitizedReport.aiModel = 'gemini-2.5-flash-claude';
+        sanitizedReport.aiModel = apiResponse.modelName || 'free-model';
         return sanitizedReport;
       } else {
         throw new Error('AI response not in expected format');
@@ -731,10 +802,22 @@ class AIReportService {
    * @returns {Object} Text-only report
    */
   async generateTextOnlyReport(carData, obdAnalysis) {
-    // Get real market prices first
-    console.log('Fetching real market prices for text-only report...');
-    const priceData = await priceScrapingService.scrapeCarPrices(carData);
-    console.log('Price data received for text-only report:', priceData);
+    // Use cached price data if available, otherwise fetch
+    const priceCacheKey = `${carData.brand}-${carData.model}-${carData.year}`;
+    if (!this._priceCache) this._priceCache = new Map();
+    
+    let priceData;
+    if (this._priceCache.has(priceCacheKey)) {
+      console.log('Using cached price data for text-only report');
+      priceData = this._priceCache.get(priceCacheKey);
+    } else {
+      console.log('Fetching real market prices for text-only report...');
+      priceData = await priceScrapingService.scrapeCarPrices(carData);
+      console.log('Price data received for text-only report:', priceData);
+      // Cache for 5 minutes
+      this._priceCache.set(priceCacheKey, priceData);
+      setTimeout(() => this._priceCache.delete(priceCacheKey), 5 * 60 * 1000);
+    }
     
     // Use the scraped price as base
     const suggestedPrice = priceData.scrapedBasePrice;
