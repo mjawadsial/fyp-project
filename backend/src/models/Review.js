@@ -18,7 +18,6 @@ const reviewSchema = new mongoose.Schema({
     max: [5, 'Rating cannot exceed 5'],
     validate: {
       validator: function(value) {
-        // Allow only 0.5 increments (0.5, 1.0, 1.5, 2.0, etc.)
         return value % 0.5 === 0;
       },
       message: 'Rating must be in 0.5 increments (0.5, 1.0, 1.5, 2.0, etc.)'
@@ -55,16 +54,12 @@ const reviewSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Compound index: user can only review a listing once
 reviewSchema.index({ listing: 1, user: 1 }, { unique: true });
 
-// Index for filtering by status
 reviewSchema.index({ status: 1 });
 
-// Index for listing reviews
 reviewSchema.index({ listing: 1, status: 1 });
 
-// Static method to calculate average rating for a listing
 reviewSchema.statics.calcAverageRating = async function(listingId) {
   const stats = await this.aggregate([
     {
@@ -92,15 +87,12 @@ reviewSchema.statics.calcAverageRating = async function(listingId) {
   }
 };
 
-// Update listing ratings after save
 reviewSchema.post('save', async function() {
   await this.constructor.calcAverageRating(this.listing);
 });
 
-// Update listing ratings after remove
 reviewSchema.post('remove', async function() {
   await this.constructor.calcAverageRating(this.listing);
 });
 
 module.exports = mongoose.model('Review', reviewSchema);
-

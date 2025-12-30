@@ -177,7 +177,6 @@ const listingSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Index for search functionality
 listingSchema.index({ 
   title: 'text', 
   brand: 'text', 
@@ -185,26 +184,22 @@ listingSchema.index({
   description: 'text' 
 });
 
-// Index for filtering
 listingSchema.index({ brand: 1, model: 1, year: 1, fuelType: 1, transmission: 1 });
 listingSchema.index({ askingPrice: 1 });
 listingSchema.index({ location: 1 });
 listingSchema.index({ status: 1, featured: 1 });
 
-// Virtual for total images
 listingSchema.virtual('totalImages').get(function() {
   const exteriorCount = Object.values(this.images.exterior).filter(img => img).length;
   const interiorCount = Object.values(this.images.interior).filter(img => img).length;
   return exteriorCount + interiorCount;
 });
 
-// Method to increment views
 listingSchema.methods.incrementViews = function() {
   this.views += 1;
   return this.save();
 };
 
-// Method to add inquiry
 listingSchema.methods.addInquiry = function(userId, message, contactMethod) {
   this.inquiries.push({
     user: userId,
@@ -216,4 +211,3 @@ listingSchema.methods.addInquiry = function(userId, message, contactMethod) {
 };
 
 module.exports = mongoose.model('Listing', listingSchema);
-

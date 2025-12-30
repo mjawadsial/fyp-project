@@ -64,7 +64,7 @@ const NotificationsPage = () => {
   };
 
   const getNotificationIcon = (type) => {
-    // Return icon class only - color will be set via inline style
+
     switch (type) {
       case 'review_received':
         return 'fas fa-star';
@@ -103,7 +103,7 @@ const NotificationsPage = () => {
   };
 
   const getNotificationColor = (type) => {
-    // Return border color class only - background will use theme variables
+
     switch (type) {
       case 'review_received':
         return 'border-l-yellow-500';

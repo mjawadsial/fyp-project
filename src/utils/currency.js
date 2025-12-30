@@ -1,4 +1,4 @@
-// Utility functions for currency formatting
+
 
 export const formatPrice = (price) => {
   return new Intl.NumberFormat('en-PK', {
@@ -19,10 +19,7 @@ export const formatPriceCompact = (price) => {
 };
 
 export const formatPriceLac = (price) => {
-  // Indian/Pakistani number system
-  // 1 Lac = 100,000
-  // 1 Crore = 100 Lacs = 10,000,000
-  // 1 Arab = 100 Crores = 1,000,000,000
+
   
   if (price >= 10000000000) { // 10 Arab = 1000 Crores
     const arab = price / 1000000000;

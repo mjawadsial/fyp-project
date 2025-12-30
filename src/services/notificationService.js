@@ -2,9 +2,8 @@ import { rateLimitedFetch } from '../utils/rateLimiter';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// Notification API service functions
 export const notificationService = {
-  // Get user notifications
+
   async getNotifications(page = 1, limit = 20, unreadOnly = false) {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -29,7 +28,6 @@ export const notificationService = {
     return response.json();
   },
 
-  // Mark notification as read
   async markAsRead(notificationId) {
     const response = await rateLimitedFetch(`${API_BASE_URL}/notifications/${notificationId}/read`, {
       method: 'PUT',
@@ -49,7 +47,6 @@ export const notificationService = {
     return response.json();
   },
 
-  // Mark all notifications as read
   async markAllAsRead() {
     const response = await rateLimitedFetch(`${API_BASE_URL}/notifications/read-all`, {
       method: 'PUT',
@@ -69,7 +66,6 @@ export const notificationService = {
     return response.json();
   },
 
-  // Delete notification
   async deleteNotification(notificationId) {
     const response = await rateLimitedFetch(`${API_BASE_URL}/notifications/${notificationId}`, {
       method: 'DELETE',

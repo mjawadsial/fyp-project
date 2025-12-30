@@ -5,7 +5,6 @@ import axiosInstance from '../utils/axiosConfig';
 const Homepage = () => {
   const [totalListings, setTotalListings] = useState(0);
 
-  // Fetch total listings count (active and sold only)
   useEffect(() => {
     const fetchTotalListings = async () => {
       try {
@@ -15,7 +14,7 @@ const Homepage = () => {
         }
       } catch (error) {
         console.error('Error fetching listings stats:', error);
-        // Set a default value if API call fails
+
         setTotalListings(500);
       }
     };

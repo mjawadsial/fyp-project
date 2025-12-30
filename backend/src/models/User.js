@@ -151,7 +151,6 @@ const userSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Normalize subscription tier before saving (convert 'pro' to 'premium')
 userSchema.pre('save', function(next) {
   if (this.subscriptionTier === 'pro') {
     this.subscriptionTier = 'premium';
@@ -159,7 +158,6 @@ userSchema.pre('save', function(next) {
   next();
 });
 
-// Hash password before saving
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
   
@@ -167,12 +165,10 @@ userSchema.pre('save', async function(next) {
   next();
 });
 
-// Compare password method
 userSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
-// Remove password from JSON output
 userSchema.methods.toJSON = function() {
   const user = this.toObject();
   delete user.password;
@@ -181,4 +177,3 @@ userSchema.methods.toJSON = function() {
 };
 
 module.exports = mongoose.model('User', userSchema);
-

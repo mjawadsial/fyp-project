@@ -10,7 +10,6 @@ export const AuthProvider = ({ children }) => {
   const isAuthenticated = !!token && !!user;
   const isAdmin = user?.role === 'admin';
 
-  // Fetch user data on mount if token exists
   useEffect(() => {
     const fetchUser = async () => {
       if (token) {
@@ -26,13 +25,13 @@ export const AuthProvider = ({ children }) => {
             const data = await response.json();
             setUser(data.data.user);
           } else if (response.status === 401) {
-            // Token invalid, clear it
+
             console.log('Token invalid, clearing authentication');
             localStorage.removeItem('token');
             setToken(null);
             setUser(null);
           } else if (response.status === 429) {
-            // Too many requests - don't clear token, just wait and retry
+
             console.log('Too many requests, waiting before retry');
             setTimeout(() => {
               fetchUser();
@@ -40,12 +39,11 @@ export const AuthProvider = ({ children }) => {
             return;
           } else {
             console.error('Unexpected response status:', response.status);
-            // Don't clear token for other errors, just log them
-            // Keep user logged in even on temporary server errors
+
           }
         } catch (error) {
           console.error('Error fetching user:', error);
-          // Only clear token for network errors, not for server errors
+
           if (error.name === 'TypeError' || error.message.includes('fetch')) {
             console.log('Network error, clearing authentication');
             localStorage.removeItem('token');

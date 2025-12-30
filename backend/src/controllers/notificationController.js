@@ -1,8 +1,5 @@
 const { Notification, Message } = require('../models');
 
-// @desc    Get user notifications
-// @route   GET /api/notifications
-// @access  Private
 const getUserNotifications = async (req, res) => {
   try {
     const { page = 1, limit = 20, unreadOnly = false } = req.query;
@@ -48,9 +45,6 @@ const getUserNotifications = async (req, res) => {
   }
 };
 
-// @desc    Mark notification as read
-// @route   PUT /api/notifications/:notificationId/read
-// @access  Private
 const markAsRead = async (req, res) => {
   try {
     const notification = await Notification.findOneAndUpdate(
@@ -80,9 +74,6 @@ const markAsRead = async (req, res) => {
   }
 };
 
-// @desc    Mark all notifications as read
-// @route   PUT /api/notifications/read-all
-// @access  Private
 const markAllAsRead = async (req, res) => {
   try {
     await Notification.updateMany(
@@ -103,9 +94,6 @@ const markAllAsRead = async (req, res) => {
   }
 };
 
-// @desc    Get user messages
-// @route   GET /api/messages
-// @access  Private
 const getUserMessages = async (req, res) => {
   try {
     const { page = 1, limit = 20 } = req.query;
@@ -150,14 +138,10 @@ const getUserMessages = async (req, res) => {
   }
 };
 
-// @desc    Send message to admin
-// @route   POST /api/messages
-// @access  Private
 const sendMessage = async (req, res) => {
   try {
     const { subject, content, priority = 'normal' } = req.body;
     
-    // Find an admin to send message to
     const admin = await require('../models').User.findOne({ role: 'admin' });
     if (!admin) {
       return res.status(404).json({
@@ -188,9 +172,6 @@ const sendMessage = async (req, res) => {
   }
 };
 
-// @desc    Mark message as read
-// @route   PUT /api/messages/:messageId/read
-// @access  Private
 const markMessageAsRead = async (req, res) => {
   try {
     const message = await Message.findOneAndUpdate(
@@ -220,9 +201,6 @@ const markMessageAsRead = async (req, res) => {
   }
 };
 
-// @desc    Delete notification
-// @route   DELETE /api/notifications/:notificationId
-// @access  Private
 const deleteNotification = async (req, res) => {
   try {
     const notification = await Notification.findOneAndDelete({

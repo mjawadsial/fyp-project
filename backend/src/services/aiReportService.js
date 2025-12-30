@@ -1,6 +1,5 @@
 const axios = require('axios');
 const priceScrapingService = require('./priceScrapingService');
-
 class AIReportService {
   constructor() {
     this.apiKey = process.env.OPEN_ROUTER_KEY;
@@ -8,27 +7,14 @@ class AIReportService {
     this.isInitialized = false;
     this.initializeClient();
   }
-
-  /**
-   * Calculate pricing penalties and final suggestion based on inputs
-   * - Missing images: 2% each (cap 10%) per user's rule (option b)
-   * - Missing OBD: 10% if no OBD-II data
-   * - OBD issues: 1% per issue, capped at 5%
-   * - Damage: (10 - overallConditionScore) * 2% of base price
-   * - Mileage: excessMileage * 10 PKR (expected 15,000 km per year)
-   */
   calculatePricePenalties(carData, images, obdAnalysis, basePrice, conditionScoreOverall) {
     const safeBase = Number(basePrice) || 0;
     const nowYear = new Date().getFullYear();
     const carAgeYears = Math.max(0, (Number(carData.year) || nowYear) > 0 ? nowYear - Number(carData.year) : 0);
-
-    // Expected mileage and penalty per excess km
     const providedMileage = Math.max(0, Number(carData.mileage) || 0);
-    const expectedMileage = carAgeYears * 15000; // km
+    const expectedMileage = carAgeYears * 15000;
     const excessMileage = Math.max(0, providedMileage - expectedMileage);
-    const mileagePenaltyPkr = Math.floor(excessMileage * 10); // 10 PKR per km
-
-    // Determine missing images from expected slots
+    const mileagePenaltyPkr = Math.floor(excessMileage * 10);
     const expectedSlots = [
       'exterior.front', 'exterior.back', 'exterior.left', 'exterior.right',
       'interior.frontToBack', 'interior.backToFront', 'dashboard'
@@ -42,29 +28,21 @@ class AIReportService {
     };
     let missingImageCount = 0;
     expectedSlots.forEach(p => { if (!hasSlot(p)) missingImageCount += 1; });
-    const missingImagesPercent = Math.min(10, missingImageCount * 2); // 2% each, cap 10%
-
-    // OBD related
-    const noObdPercent = obdAnalysis?.hasData ? 0 : 5; // 5% if missing OBD (per updated rule)
+    const missingImagesPercent = Math.min(10, missingImageCount * 2);
+    const noObdPercent = obdAnalysis?.hasData ? 0 : 5;
     const obdIssuesCount = Array.isArray(obdAnalysis?.issues) ? obdAnalysis.issues.length : 0;
-    const obdIssuesPercent = Math.min(5, Math.max(0, obdIssuesCount) * 1); // 1% per issue, cap 5%
-
-    // Damage based on overall condition score (1..10). If not present, assume 7 (Good/Fair)
+    const obdIssuesPercent = Math.min(5, Math.max(0, obdIssuesCount) * 1);
     const overallScore = Math.max(1, Math.min(10, Number(conditionScoreOverall) || 7));
-    const damagePercent = Math.max(0, (10 - overallScore) * 2); // 2% per missing point
-
-    // Aggregate percentage penalties
+    const damagePercent = Math.max(0, (10 - overallScore) * 2);
     const percentageComponents = {
       missingImagesPercent,
       missingObdPercent: noObdPercent,
       obdIssuesPercent,
       damagePercent
     };
-    const totalPercent = Math.min(60, // hard safety cap to avoid negative prices
+    const totalPercent = Math.min(60,
       missingImagesPercent + noObdPercent + obdIssuesPercent + damagePercent
     );
-
-    // Convert percent penalties to PKR on base
     const percentToPkr = (pct) => Math.floor((pct / 100) * safeBase);
     const penaltiesPkr = {
       mileagePenalty: mileagePenaltyPkr,
@@ -75,9 +53,7 @@ class AIReportService {
     };
     const totalPercentPkr = percentToPkr(totalPercent);
     const totalPenalties = mileagePenaltyPkr + totalPercentPkr;
-
     const finalSuggestedPrice = Math.max(0, safeBase - totalPenalties);
-
     return {
       baseMarketPrice: safeBase,
       mileagePenalty: penaltiesPkr.mileagePenalty,
@@ -104,33 +80,21 @@ class AIReportService {
       }
     };
   }
-
   initializeClient() {
     if (!this.apiKey) {
       console.log('OpenRouter API key not configured for AI report generation');
       this.isInitialized = false;
       return;
     }
-
     this.isInitialized = true;
     console.log('AI Report Service initialized successfully');
   }
-
-  /**
-   * Sanitize AI report data to ensure all values meet schema requirements
-   * @param {Object} report - AI report data
-   * @returns {Object} Sanitized report
-   */
   sanitizeAIReport(report) {
     if (!report || typeof report !== 'object') {
       return report;
     }
-
-    // Valid enum values for condition assessments
     const validConditionValues = ['Excellent', 'Good', 'Fair', 'Poor'];
     const defaultCondition = 'Fair';
-
-    // Helper function to ensure valid condition enum
     const ensureValidCondition = (value) => {
       if (!value || typeof value !== 'string') {
         return defaultCondition;
@@ -138,21 +102,16 @@ class AIReportService {
       const normalized = value.trim();
       return validConditionValues.includes(normalized) ? normalized : defaultCondition;
     };
-
-    // Helper function to ensure valid score (1-10)
     const ensureValidScore = (value, defaultValue = 5) => {
       const num = Number(value);
       if (isNaN(num) || num < 1) return Math.max(1, defaultValue);
       if (num > 10) return 10;
       return num;
     };
-
-    // Sanitize exterior condition
     if (report.exteriorCondition) {
       if (report.exteriorCondition.overall) {
         report.exteriorCondition.overall = ensureValidCondition(report.exteriorCondition.overall);
       }
-      // Ensure other exterior fields are strings
       if (!report.exteriorCondition.paint) report.exteriorCondition.paint = 'Not assessed';
       if (!report.exteriorCondition.body) report.exteriorCondition.body = 'Not assessed';
       if (!report.exteriorCondition.tires) report.exteriorCondition.tires = 'Not assessed';
@@ -161,13 +120,10 @@ class AIReportService {
         report.exteriorCondition.damage = [];
       }
     }
-
-    // Sanitize interior condition
     if (report.interiorCondition) {
       if (report.interiorCondition.overall) {
         report.interiorCondition.overall = ensureValidCondition(report.interiorCondition.overall);
       }
-      // Only set fallback if field is completely missing (don't override AI analysis)
       if (!report.interiorCondition.seats || typeof report.interiorCondition.seats !== 'string') {
         report.interiorCondition.seats = 'Not assessed';
       }
@@ -181,15 +137,11 @@ class AIReportService {
         report.interiorCondition.damage = [];
       }
     }
-
-    // Sanitize condition scores
     if (report.conditionScore) {
       report.conditionScore.exterior = ensureValidScore(report.conditionScore.exterior, 5);
       report.conditionScore.interior = ensureValidScore(report.conditionScore.interior, 5);
       report.conditionScore.overall = ensureValidScore(report.conditionScore.overall, 5);
     }
-
-    // Sanitize vehicle info
     if (report.vehicleInfo) {
       if (!report.vehicleInfo.brand) report.vehicleInfo.brand = 'Unknown';
       if (!report.vehicleInfo.model) report.vehicleInfo.model = 'Unknown';
@@ -197,8 +149,6 @@ class AIReportService {
       if (!report.vehicleInfo.color) report.vehicleInfo.color = 'Unknown';
       report.vehicleInfo.confidence = ensureValidScore(report.vehicleInfo.confidence * 10, 7) / 10;
     }
-
-    // Sanitize price assessment
     if (report.priceAssessment) {
       report.priceAssessment.marketPrice = Number(report.priceAssessment.marketPrice) || 0;
       report.priceAssessment.conditionAdjustment = Number(report.priceAssessment.conditionAdjustment) || 0;
@@ -208,38 +158,22 @@ class AIReportService {
       }
       report.priceAssessment.confidence = ensureValidScore(report.priceAssessment.confidence * 10, 6) / 10;
     }
-
-    // Ensure summary exists
     if (!report.summary || typeof report.summary !== 'string') {
       report.summary = 'AI analysis completed successfully.';
     }
-
     return report;
   }
-
-  /**
-   * Extract JSON from AI response, handling markdown code blocks
-   * @param {string} response - Raw AI response
-   * @returns {Object|Array} Parsed JSON
-   */
   extractJSONFromResponse(response) {
     if (!response) return null;
-    
-    // Remove markdown code blocks if present
     let cleanResponse = response.trim();
-    
-    // Check for ```json ... ``` pattern
     const jsonMatch = cleanResponse.match(/```json\s*([\s\S]*?)\s*```/);
     if (jsonMatch) {
       cleanResponse = jsonMatch[1].trim();
     }
-    
-    // Check for ``` ... ``` pattern (without json)
     const codeMatch = cleanResponse.match(/```\s*([\s\S]*?)\s*```/);
     if (codeMatch) {
       cleanResponse = codeMatch[1].trim();
     }
-    
     try {
       return JSON.parse(cleanResponse);
     } catch (error) {
@@ -248,27 +182,16 @@ class AIReportService {
       return null;
     }
   }
-
-  /**
-   * Call OpenRouter API for image analysis with free models, trying in order until one succeeds
-   * @param {Array} imageUrls - Array of image URLs to analyze
-   * @param {string} prompt - Prompt for the AI
-   * @returns {Promise<Object>} Object with content and modelName
-   */
   async callOpenRouterAPI(imageUrls, prompt) {
     if (!this.isInitialized) {
       throw new Error('OpenRouter API not initialized');
     }
-
-    // Prepare content array with text and images
     const content = [
       {
         type: "text",
         text: prompt
       }
     ];
-
-    // Add all images to the content
     imageUrls.forEach(imageUrl => {
       content.push({
         type: "image_url",
@@ -277,15 +200,10 @@ class AIReportService {
         }
       });
     });
-
-    // Use only Gemini 2.5 Flash as requested
     const freeModels = [
       'google/gemini-2.5-flash'
     ];
-
     let lastError = null;
-
-    // Try each model in order until one succeeds
     for (let i = 0; i < freeModels.length; i++) {
       const model = freeModels[i];
       try {
@@ -310,10 +228,9 @@ class AIReportService {
               'HTTP-Referer': 'http://localhost:5000',
               'X-Title': 'Car Purchase System'
             },
-            timeout: 120000 // 120 seconds timeout for image analysis
+            timeout: 120000
           }
         );
-
         console.log(`Model ${model} successful for AI report generation`);
         return {
           content: response.data.choices[0].message.content,
@@ -322,20 +239,11 @@ class AIReportService {
       } catch (error) {
         console.error(`Model ${model} failed:`, error.message);
         lastError = error;
-        // Continue to next model
         continue;
       }
     }
-
-    // If all models failed, throw error
     throw new Error(`All AI models failed. Last error: ${lastError?.message || 'Unknown error'}`);
   }
-
-  /**
-   * Analyze OBD-II data for additional insights
-   * @param {string} obdData - OBD-II CSV data
-   * @returns {Object} OBD analysis results
-   */
   analyzeOBDData(obdData) {
     if (!obdData) {
       return {
@@ -345,9 +253,7 @@ class AIReportService {
         recommendations: []
       };
     }
-
     try {
-      // Parse CSV data
       const lines = obdData.split('\n');
       const headers = lines[0].split(',');
       const data = lines.slice(1).map(line => {
@@ -358,17 +264,12 @@ class AIReportService {
         });
         return row;
       });
-
       const issues = [];
       const recommendations = [];
-
-      // Analyze common OBD parameters and critical codes
       data.forEach(row => {
-        // Check for DTCs (Diagnostic Trouble Codes)
         Object.keys(row).forEach(key => {
           const value = row[key];
           if (value && typeof value === 'string') {
-            // Look for DTC patterns (P0xxx, P1xxx, P2xxx, etc.)
             const dtcMatch = value.match(/(P[0-9A-F]{4}|C[0-9A-F]{4}|B[0-9A-F]{4}|U[0-9A-F]{4})/gi);
             if (dtcMatch) {
               dtcMatch.forEach(dtc => {
@@ -393,48 +294,35 @@ class AIReportService {
             }
           }
         });
-
-        // Check engine temperature
         if (row['Engine Coolant Temperature'] && parseFloat(row['Engine Coolant Temperature']) > 100) {
           issues.push('High engine temperature detected');
           recommendations.push('Check cooling system');
         }
-
-        // Check fuel system
         if (row['Fuel System Status'] && row['Fuel System Status'].includes('Open')) {
           issues.push('Fuel system running in open loop');
           recommendations.push('Check oxygen sensors and fuel system');
         }
-
-        // Check engine load
         if (row['Calculated Load Value'] && parseFloat(row['Calculated Load Value']) > 80) {
           issues.push('High engine load detected');
           recommendations.push('Check for engine performance issues');
         }
-
-        // Check oxygen sensor readings
         if (row['O2 Sensor 1'] && parseFloat(row['O2 Sensor 1']) < 0.1) {
           issues.push('Oxygen sensor 1 reading low');
           recommendations.push('Replace oxygen sensor 1');
         }
-
-        // Check catalytic converter efficiency
         if (row['Catalyst Temperature'] && parseFloat(row['Catalyst Temperature']) > 900) {
           issues.push('High catalytic converter temperature');
           recommendations.push('Check catalytic converter efficiency');
         }
-
-        // Check misfire detection
         if (row['Misfire Count'] && parseInt(row['Misfire Count']) > 0) {
           issues.push(`${row['Misfire Count']} engine misfires detected`);
           recommendations.push('Check ignition system and fuel delivery');
         }
       });
-
       return {
         hasData: true,
-        summary: issues.length > 0 ? 
-          `OBD-II analysis found ${issues.length} potential issues` : 
+        summary: issues.length > 0 ?
+          `OBD-II analysis found ${issues.length} potential issues` :
           'OBD-II data shows normal operation',
         issues: issues,
         recommendations: recommendations,
@@ -450,25 +338,14 @@ class AIReportService {
       };
     }
   }
-
-  /**
-   * Generate comprehensive vehicle report from images and data
-   * @param {Object} carData - Car information
-   * @param {Object} images - Image URLs object
-   * @param {string} obdData - OBD-II data (optional)
-   * @returns {Promise<Object>} AI-generated report
-   */
   async generateVehicleReport(carData, images, obdData = null) {
     if (!this.isInitialized) {
       throw new Error('AI Report Service not available. Please check OpenRouter API configuration.');
     }
-
     try {
-      // Collect and normalize images (upload base64 to Cloudinary to ensure stable URLs)
       const { uploadBase64Image } = require('../utils/cloudinary');
       const imageUrls = [];
       const pushUrl = (u) => { if (u) imageUrls.push(u); };
-
       if (images.exterior) {
         for (const imageData of Object.values(images.exterior)) {
           if (!imageData) continue;
@@ -504,26 +381,18 @@ class AIReportService {
           }
         }
       }
-
-      // Analyze OBD data if provided
       const obdAnalysis = this.analyzeOBDData(obdData);
-
-      // If no images are provided, we'll still generate a report based on car data and OBD analysis
       if (imageUrls.length === 0) {
         console.log('No images provided, generating text-only analysis');
         return this.generateTextOnlyReport(carData, obdAnalysis);
       }
-
       console.log(`Processing ${imageUrls.length} images with real AI analysis`);
       console.log('Image URLs found:', imageUrls.length > 0 ? 'Yes' : 'No');
       if (imageUrls.length > 0) {
         console.log('First image preview:', imageUrls[0].substring(0, 100) + '...');
       }
-
-      // Get real market prices once (cache key based on car data)
       const priceCacheKey = `${carData.brand}-${carData.model}-${carData.year}`;
       if (!this._priceCache) this._priceCache = new Map();
-      
       let priceData;
       if (this._priceCache.has(priceCacheKey)) {
         console.log('Using cached price data');
@@ -532,18 +401,14 @@ class AIReportService {
         console.log('Fetching real market prices...');
         priceData = await priceScrapingService.scrapeCarPrices(carData);
         console.log('Price data received:', priceData);
-        // Cache for 5 minutes
         this._priceCache.set(priceCacheKey, priceData);
         setTimeout(() => this._priceCache.delete(priceCacheKey), 5 * 60 * 1000);
       }
-
       const prompt = `
-        CRITICAL: You MUST analyze the actual images provided. DO NOT use generic descriptions or fallback data. 
+        CRITICAL: You MUST analyze the actual images provided. DO NOT use generic descriptions or fallback data.
         Describe EXACTLY what you see in each image. If you cannot see something clearly, say so explicitly.
         DO NOT make up or hallucinate details. Base your analysis ONLY on what is visible in the images.
-        
         Analyze these car images and generate a comprehensive vehicle condition report.
-        
         Car Information:
         - Brand: ${carData.brand}
         - Model: ${carData.model}
@@ -553,18 +418,16 @@ class AIReportService {
         - Transmission: ${carData.transmission}
         - Color: ${carData.color}
         - Location: ${carData.location?.city || 'Unknown'}
-        
         OBD-II Analysis:
         - Has OBD Data: ${obdAnalysis.hasData}
         - Summary: ${obdAnalysis.summary}
         - Issues Found: ${obdAnalysis.issues.join(', ') || 'None'}
         - Recommendations: ${obdAnalysis.recommendations.join(', ') || 'None'}
-        
         Please analyze the images and return ONLY a JSON object with this exact format:
         {
           "individualImageAnalysis": {
             "frontView": "MANDATORY: Describe EXACTLY what is in the image. If a person, describe them. If wrong car, describe that car.",
-            "backView": "MANDATORY: Describe EXACTLY what is in the image. If a person, describe them. If wrong car, describe that car.", 
+            "backView": "MANDATORY: Describe EXACTLY what is in the image. If a person, describe them. If wrong car, describe that car.",
             "leftSide": "MANDATORY: Describe EXACTLY what is in the image. If a person, describe them. If wrong car, describe that car.",
             "rightSide": "MANDATORY: Describe EXACTLY what is in the image. If a person, describe them. If wrong car, describe that car.",
             "frontSeats": "MANDATORY: Describe EXACTLY what is in the image. If a person, describe them. If wrong car interior, describe what you see.",
@@ -581,7 +444,7 @@ class AIReportService {
           },
           "vehicleInfo": {
             "brand": "string",
-            "model": "string", 
+            "model": "string",
             "year": "number",
             "color": "string",
             "confidence": "number (0-1)"
@@ -640,7 +503,6 @@ class AIReportService {
             "recommendations": ["array of recommendations for image verification"]
           }
         }
-        
         **INDIVIDUAL IMAGE ANALYSIS REQUIREMENTS:**
         - CRITICAL: You MUST describe what you ACTUALLY see, even if it's wrong
         - Example: If "dashboard" image shows a person's photo, write: "Photo of a person (man/woman) wearing [clothing], standing [pose]. NOT a dashboard image."
@@ -653,7 +515,6 @@ class AIReportService {
         - For dashboard: describe EXACTLY what's shown (e.g., "Person's portrait photo" OR "Different car's dashboard" OR "Rear view of car")
         - NEVER write "No image provided" - always describe the actual content
         - Be explicit: "WRONG IMAGE: This is [X] when it should be [Y]"
-        
         **IMAGE CONSISTENCY CHECKS:**
         - Verify all exterior images show the same vehicle (same color, model, damage patterns)
         - Check if interior images match the exterior vehicle type
@@ -661,7 +522,6 @@ class AIReportService {
         - Verify images appear to be taken in the same location/setting
         - Flag any major discrepancies between images
         - Check for watermarks, logos, or signs that might indicate stock photos
-        
         Be thorough in your analysis. Look for and DESCRIBE SPECIFICALLY what you see:
         - Paint condition: scratches, dents, rust, fading, chips, or pristine finish
         - Interior wear: seat condition, dashboard cracks, steering wheel wear, stains
@@ -669,31 +529,26 @@ class AIReportService {
         - Glass condition: cracks, chips, scratches, tinting condition
         - Overall maintenance level: cleanliness, care signs, neglect indicators
         - Any visible damage or issues: be specific about location and severity
-        
-        **CRITICAL**: Write unique, image-specific descriptions. Avoid generic phrases like "good condition" or "well maintained". 
-        Instead, describe exactly what you observe: "Minor scratches on front bumper", "Driver seat shows wear on left bolster", 
+        **CRITICAL**: Write unique, image-specific descriptions. Avoid generic phrases like "good condition" or "well maintained".
+        Instead, describe exactly what you observe: "Minor scratches on front bumper", "Driver seat shows wear on left bolster",
         "Dashboard has small crack near air vent", "Tires show uneven wear on rear left".
-        
         **ODOMETER ANALYSIS**:
         - Look for odometer readings in dashboard images
         - Compare the displayed mileage with the provided mileage (${carData.mileage} km)
         - Note any discrepancies or inconsistencies
         - Check if odometer display appears tampered with or altered
         - Assess image clarity for odometer reading accuracy
-        
         **IMAGE INTEGRITY CHECK**:
         - Look for signs of image tampering, editing, or manipulation
         - Check for inconsistent lighting, shadows, or reflections
         - Look for cloned areas, copy-paste artifacts, or digital alterations
         - Assess overall image quality and authenticity
         - Note any suspicious elements that might indicate fake images
-        
         **REAL MARKET PRICE DATA:**
         ${priceData && priceData.scrapedBasePrice && priceData.scrapedBasePrice > 0 ? `
         - Scraped Base Price: ${priceData.scrapedBasePrice.toLocaleString()} PKR
         - Suggested Price: ${priceData.suggestedPrice ? priceData.suggestedPrice.toLocaleString() : priceData.scrapedBasePrice.toLocaleString()} PKR
         - Confidence Range: ${priceData.confidenceRange?.min ? priceData.confidenceRange.min.toLocaleString() : 'N/A'} - ${priceData.confidenceRange?.max ? priceData.confidenceRange.max.toLocaleString() : 'N/A'} PKR
-        
         **PRICING INSTRUCTIONS:**
         - Use the REAL market price data provided above as your base
         - For a ${carData.year} ${carData.brand} ${carData.model}, the market price should be around ${priceData.scrapedBasePrice.toLocaleString()} PKR
@@ -715,28 +570,18 @@ class AIReportService {
         - Use Pakistani Rupees (PKR) as currency
         - Provide MINIMUM and MAXIMUM values that differ by at least 15-25%
         `}
-        
-        IMPORTANT: Include the OBD-II analysis data in your response. If OBD data is available, 
+        IMPORTANT: Include the OBD-II analysis data in your response. If OBD data is available,
         factor it into the condition assessment and pricing. OBD issues should lower the condition score.
       `;
-
       let report = null;
       const apiResponse = await this.callOpenRouterAPI(imageUrls, prompt);
       report = this.extractJSONFromResponse(apiResponse.content);
-      
       if (report && typeof report === 'object') {
-        // Sanitize the report data to ensure schema compliance
         const sanitizedReport = this.sanitizeAIReport(report);
-        
-        // Add OBD analysis to the report
         sanitizedReport.obdAnalysis = obdAnalysis;
-        
-        // Integrate CSE base price and penalty breakdown
-        // Use AI-provided price if available, otherwise fall back to scraped price
         const aiMarketPrice = sanitizedReport?.priceAssessment?.marketPrice;
         const scrapedPrice = Number(priceData?.scrapedBasePrice || priceData?.suggestedPrice || 0);
         const basePrice = aiMarketPrice && aiMarketPrice > 0 ? aiMarketPrice : scrapedPrice;
-        
         const overallScore = sanitizedReport?.conditionScore?.overall || 7.5;
         const priceBreakdown = this.calculatePricePenalties(
           carData,
@@ -745,42 +590,28 @@ class AIReportService {
           basePrice,
           overallScore
         );
-
-        // Update priceAssessment to reflect deductions and final range around final price
         if (!sanitizedReport.priceAssessment) sanitizedReport.priceAssessment = {};
-        
-        // Use AI-provided market price if available and valid, otherwise use calculated base
-        sanitizedReport.priceAssessment.marketPrice = (aiMarketPrice && aiMarketPrice > 0) 
-          ? aiMarketPrice 
+        sanitizedReport.priceAssessment.marketPrice = (aiMarketPrice && aiMarketPrice > 0)
+          ? aiMarketPrice
           : priceBreakdown.baseMarketPrice;
-        
-        // Use AI-provided range if available and valid, otherwise calculate from breakdown
-        if (sanitizedReport.priceAssessment.suggestedRange && 
-            sanitizedReport.priceAssessment.suggestedRange.min > 0 && 
+        if (sanitizedReport.priceAssessment.suggestedRange &&
+            sanitizedReport.priceAssessment.suggestedRange.min > 0 &&
             sanitizedReport.priceAssessment.suggestedRange.max > 0 &&
             sanitizedReport.priceAssessment.suggestedRange.max > sanitizedReport.priceAssessment.suggestedRange.min) {
-          // AI provided valid range, keep it
         } else {
-          // No valid range from AI, calculate from breakdown
           const finalPrice = priceBreakdown.finalSuggestedPrice;
           sanitizedReport.priceAssessment.suggestedRange = {
             min: Math.max(0, Math.floor(finalPrice * 0.9)),
             max: Math.max(0, Math.floor(finalPrice * 1.1))
           };
         }
-        
-        // Use negative conditionAdjustment to reflect deductions (percent-only components)
         const percentOnlyTotal = priceBreakdown.percentageBreakdown.damageImpact
           + priceBreakdown.percentageBreakdown.obdImpact
           + priceBreakdown.percentageBreakdown.missingImagesImpact
           + priceBreakdown.percentageBreakdown.missingOBDImpact;
         sanitizedReport.priceAssessment.conditionAdjustment = -Math.round(percentOnlyTotal);
         sanitizedReport.priceAssessment.confidence = sanitizedReport.priceAssessment.confidence || 0.75;
-
-        // Attach full breakdown
         sanitizedReport.priceBreakdown = priceBreakdown;
-
-        // Add metadata
         sanitizedReport.generatedAt = new Date().toISOString();
         sanitizedReport.imageCount = imageUrls.length;
         sanitizedReport.aiModel = apiResponse.modelName || 'free-model';
@@ -793,19 +624,9 @@ class AIReportService {
       throw new Error(`Failed to generate AI report: ${error.message}`);
     }
   }
-
-
-  /**
-   * Generate text-only report when no images are available
-   * @param {Object} carData - Car information
-   * @param {Object} obdAnalysis - OBD analysis results
-   * @returns {Object} Text-only report
-   */
   async generateTextOnlyReport(carData, obdAnalysis) {
-    // Use cached price data if available, otherwise fetch
     const priceCacheKey = `${carData.brand}-${carData.model}-${carData.year}`;
     if (!this._priceCache) this._priceCache = new Map();
-    
     let priceData;
     if (this._priceCache.has(priceCacheKey)) {
       console.log('Using cached price data for text-only report');
@@ -814,18 +635,12 @@ class AIReportService {
       console.log('Fetching real market prices for text-only report...');
       priceData = await priceScrapingService.scrapeCarPrices(carData);
       console.log('Price data received for text-only report:', priceData);
-      // Cache for 5 minutes
       this._priceCache.set(priceCacheKey, priceData);
       setTimeout(() => this._priceCache.delete(priceCacheKey), 5 * 60 * 1000);
     }
-    
-    // Use the scraped price as base
     const suggestedPrice = priceData.scrapedBasePrice;
-
-    // Adjust condition based on OBD analysis
     let conditionScore = 7.5;
     let conditionAdjustment = 0;
-    
     if (obdAnalysis.hasData) {
       if (obdAnalysis.issues.length > 0) {
         conditionScore -= obdAnalysis.issues.length * 0.5;
@@ -835,7 +650,6 @@ class AIReportService {
         conditionAdjustment = 5;
       }
     }
-
     const textOnlyReport = {
       vehicleInfo: {
         brand: carData.brand,
@@ -850,7 +664,7 @@ class AIReportService {
         body: 'Body condition cannot be determined without image analysis',
         tires: 'Tire condition and tread depth need physical inspection',
         glass: 'Windshield and glass condition require visual examination',
-        damage: obdAnalysis.hasData && obdAnalysis.issues.length > 0 ? 
+        damage: obdAnalysis.hasData && obdAnalysis.issues.length > 0 ?
           ['OBD data indicates potential mechanical issues requiring inspection'] : []
       },
       interiorCondition: {
@@ -874,10 +688,10 @@ class AIReportService {
         },
         confidence: 0.6
       },
-      summary: `This ${carData.year} ${carData.brand} ${carData.model} requires visual inspection for accurate assessment. ${obdAnalysis.hasData ? 
-        (obdAnalysis.issues.length > 0 ? 
-          `OBD scan revealed ${obdAnalysis.issues.length} mechanical issues that impact vehicle value and reliability.` : 
-          'OBD diagnostics show all systems operating within normal parameters.') : 
+      summary: `This ${carData.year} ${carData.brand} ${carData.model} requires visual inspection for accurate assessment. ${obdAnalysis.hasData ?
+        (obdAnalysis.issues.length > 0 ?
+          `OBD scan revealed ${obdAnalysis.issues.length} mechanical issues that impact vehicle value and reliability.` :
+          'OBD diagnostics show all systems operating within normal parameters.') :
         'No diagnostic data available for mechanical condition evaluation.'} Professional inspection recommended before purchase.`,
       obdAnalysis: obdAnalysis,
       odometerAnalysis: {
@@ -900,18 +714,10 @@ class AIReportService {
       imageCount: 0,
       aiModel: 'text-analysis-gemini'
     };
-    
-    // Sanitize the text-only report
     return this.sanitizeAIReport(textOnlyReport);
   }
-
-  /**
-   * Check if the service is properly initialized
-   * @returns {boolean} True if initialized, false otherwise
-   */
   isReady() {
     return this.isInitialized;
   }
 }
-
 module.exports = new AIReportService();

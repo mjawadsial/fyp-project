@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 
-// Import route modules
 const authRoutes = require('./auth');
 const listingRoutes = require('./listings');
 const reviewRoutes = require('./reviews');
@@ -14,7 +13,6 @@ const notificationRoutes = require('./notifications');
 const messageRoutes = require('./messages');
 const pricingRoutes = require('./pricing');
 
-// Health check route
 router.get('/health', (req, res) => {
   res.json({
     success: true,
@@ -24,7 +22,6 @@ router.get('/health', (req, res) => {
   });
 });
 
-// Mount routes
 router.use('/auth', authRoutes);
 router.use('/listings', listingRoutes);
 router.use('/reviews', reviewRoutes);
@@ -38,5 +35,3 @@ router.use('/messages', messageRoutes);
 router.use('/pricing', pricingRoutes);
 
 module.exports = router;
-
-

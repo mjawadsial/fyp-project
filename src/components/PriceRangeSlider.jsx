@@ -7,10 +7,8 @@ const PriceRangeSlider = ({ minPrice, maxPrice, onPriceChange, min = 50000, max 
   const maxValRef = useRef(null);
   const range = useRef(null);
 
-  // Convert to percentage
   const getPercent = (value) => Math.round(((value - min) / (max - min)) * 100);
 
-  // Set width of the range to decrease from the left side
   useEffect(() => {
     if (maxValRef.current) {
       const minPercent = getPercent(minVal);
@@ -23,7 +21,6 @@ const PriceRangeSlider = ({ minPrice, maxPrice, onPriceChange, min = 50000, max 
     }
   }, [minVal, maxVal, min, max]);
 
-  // Set width of the range to decrease from the right side
   useEffect(() => {
     if (minValRef.current) {
       const minPercent = getPercent(minVal);
@@ -35,12 +32,10 @@ const PriceRangeSlider = ({ minPrice, maxPrice, onPriceChange, min = 50000, max 
     }
   }, [minVal, maxVal, min, max]);
 
-  // Update parent component when values change
   useEffect(() => {
     onPriceChange(minVal, maxVal);
   }, [minVal, maxVal, onPriceChange]);
 
-  // Format price for display
   const formatPrice = (price) => {
     if (price >= 10000000) {
       return `${(price / 10000000).toFixed(1)}Cr`;

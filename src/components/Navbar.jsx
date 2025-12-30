@@ -10,7 +10,6 @@ const Navbar = () => {
   const navigate = useNavigate();
   const userMenuRef = useRef(null);
 
-  // Close user menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
@@ -35,7 +34,7 @@ const Navbar = () => {
   };
 
   return (
-    // Navbar with Obsidian Neon Lime glassmorphism effect
+
         <nav className="bg-surface backdrop-blur-xl shadow-lg border-b border-accent/20 relative z-[9998]" style={{
           background: 'linear-gradient(180deg, rgba(255,255,255, calc(var(--glass-alpha) + 0.01)), rgba(255,255,255, calc(var(--glass-alpha) * 0.4)))',
           borderColor: 'var(--border)',

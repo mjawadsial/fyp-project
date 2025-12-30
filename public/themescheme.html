@@ -423,12 +423,10 @@ function applyTheme(key){
   localStorage.setItem('ui_theme', key);
   const vars = def.dark;
 
-  // set CSS variables
   Object.entries(vars).forEach(([k,v]) => {
     root.style.setProperty(k, v);
   });
 
-  // ensure base mapping used in CSS
   root.style.setProperty('--bg', vars["--bg"]);
   root.style.setProperty('--surface', vars["--surface"]);
   root.style.setProperty('--border', vars["--border"]);
@@ -437,9 +435,7 @@ function applyTheme(key){
   root.style.setProperty('--accent', vars["--accent"]);
   root.style.setProperty('--accent-600', vars["--accent-600"]);
 
-  // compute slightly tinted glow rgba(accent, 0.055)
   const accentHex = vars["--accent"];
-  // if accent is not hex (should be), fallback to default
   if(/^#?[0-9A-Fa-f]{6}$/.test(accentHex.replace('#',''))){
     const [r,g,b] = hexToRgb(accentHex);
     const glow = `rgba(${r}, ${g}, ${b}, 0.055)`; // ~20% stronger but still subtle
@@ -448,11 +444,9 @@ function applyTheme(key){
     root.style.setProperty('--accent-glow', 'rgba(255,255,255,0.055)');
   }
 
-  // update body bg + text
   document.body.style.background = `linear-gradient(180deg, ${vars["--bg"]} 0%, color-mix(in srgb, ${vars["--bg"]}, black 12%) 100%)`;
   document.body.style.color = vars["--text"];
 
-  // update select value
   themeSelect.value = key;
 }
 

@@ -1,12 +1,9 @@
 const { uploadCarImage } = require('../utils/cloudinary');
 
-// Middleware for single file upload
 const uploadSingle = uploadCarImage.single('image');
 
-// Middleware for multiple file upload
 const uploadMultiple = uploadCarImage.array('images', 6);
 
-// Middleware for specific field uploads
 const uploadExterior = uploadCarImage.fields([
   { name: 'front', maxCount: 1 },
   { name: 'back', maxCount: 1 },
@@ -19,7 +16,6 @@ const uploadInterior = uploadCarImage.fields([
   { name: 'backToFront', maxCount: 1 }
 ]);
 
-// Combined middleware for all car images (more flexible)
 const uploadCarImages = uploadCarImage.fields([
   { name: 'front', maxCount: 1 },
   { name: 'back', maxCount: 1 },
@@ -30,10 +26,8 @@ const uploadCarImages = uploadCarImage.fields([
   { name: 'dashboard', maxCount: 1 }
 ]);
 
-// Middleware for avatar upload
 const uploadAvatar = uploadCarImage.single('avatar');
 
-// Error handling middleware
 const handleUploadError = (error, req, res, next) => {
   const multer = require('multer');
   
@@ -77,5 +71,3 @@ module.exports = {
   uploadAvatar,
   handleUploadError
 };
-
-

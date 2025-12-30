@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 export default {
   content: [
     "./index.html",
@@ -8,7 +7,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Obsidian - Neon Lime theme
         gray: {
           50: '#F7FFF8',
           100: 'rgba(247,255,248,0.9)',
@@ -22,7 +20,6 @@ export default {
           900: '#050604',  // Main background
           950: '#030402',  // Deepest background
         },
-        // Neon Lime accent system
         green: {
           50: '#F7FFF8',
           100: '#E8FFE8',
@@ -36,7 +33,6 @@ export default {
           900: '#54B71A',
           950: '#389D0A',
         },
-        // Primary accent colors
         primary: {
           50: '#F7FFF8',
           100: '#E8FFE8',
@@ -50,7 +46,6 @@ export default {
           900: '#54B71A',
           950: '#389D0A',
         },
-        // Accent colors
         accent: {
           50: '#F7FFF8',
           100: '#E8FFE8',
@@ -64,7 +59,6 @@ export default {
           900: '#54B71A',
           950: '#389D0A',
         },
-        // Status colors (keeping red as #ff386d as requested)
         status: {
           red: '#ff386d',
           yellow: '#eab308',

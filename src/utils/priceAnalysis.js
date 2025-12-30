@@ -1,7 +1,7 @@
-// Utility functions for AI price analysis and labeling
+
 
 export const getPriceLabel = (askingPrice, aiPriceRange) => {
-  // Check if AI report is available
+
   if (!aiPriceRange || !aiPriceRange.lowerBound || !aiPriceRange.upperBound || 
       aiPriceRange.lowerBound === 0 || aiPriceRange.upperBound === 0) {
     return null;
@@ -10,8 +10,7 @@ export const getPriceLabel = (askingPrice, aiPriceRange) => {
   const { lowerBound, upperBound } = aiPriceRange;
   const midPoint = (lowerBound + upperBound) / 2;
   const range = upperBound - lowerBound;
-  
-  // Calculate percentage difference from AI range
+
   if (askingPrice < lowerBound) {
     const diffPercent = ((lowerBound - askingPrice) / lowerBound) * 100;
     if (diffPercent > 10) {
@@ -41,23 +40,21 @@ export const getPriceLabel = (askingPrice, aiPriceRange) => {
 };
 
 export const getConfidenceLabel = (confidence, aiPriceRange) => {
-  // Check if AI report is available
+
   if (!aiPriceRange || !aiPriceRange.lowerBound || !aiPriceRange.upperBound || 
       aiPriceRange.lowerBound === 0 || aiPriceRange.upperBound === 0) {
     return null;
   }
-  
-  // Check if confidence is valid
+
   if (!confidence || confidence === 0) {
     return null;
   }
-  
-  // Return AI Verified for any valid confidence level
+
   return { label: "AI Verified", color: "green" };
 };
 
 export const getPriceDifferenceText = (askingPrice, aiPriceRange) => {
-  // Check if AI report is available
+
   if (!aiPriceRange || !aiPriceRange.lowerBound || !aiPriceRange.upperBound || 
       aiPriceRange.lowerBound === 0 || aiPriceRange.upperBound === 0) {
     return null;

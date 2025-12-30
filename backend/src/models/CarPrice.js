@@ -48,7 +48,7 @@ const carPriceSchema = new mongoose.Schema({
   },
   nextUpdate: {
     type: Date,
-    default: () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days from now
+    default: () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
   },
   isStale: {
     type: Boolean,
@@ -58,12 +58,10 @@ const carPriceSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Compound index for efficient queries
 carPriceSchema.index({ brand: 1, model: 1, year: 1 }, { unique: true });
 carPriceSchema.index({ lastUpdated: 1 });
 carPriceSchema.index({ nextUpdate: 1 });
 
-// Static method to find or create car price
 carPriceSchema.statics.findOrCreate = async function(brand, model, year) {
   const carPrice = await this.findOne({ brand, model, year });
   if (carPrice) {
@@ -81,12 +79,10 @@ carPriceSchema.statics.findOrCreate = async function(brand, model, year) {
   });
 };
 
-// Method to check if price data needs updating
 carPriceSchema.methods.needsUpdate = function() {
   return Date.now() > this.nextUpdate || this.isStale;
 };
 
-// Method to update price data
 carPriceSchema.methods.updatePriceData = function(newData) {
   this.averagePrice = newData.averagePrice;
   this.priceRange = newData.priceRange;
@@ -94,7 +90,7 @@ carPriceSchema.methods.updatePriceData = function(newData) {
   this.listingCount = newData.listingCount || this.listingCount;
   this.dataSource = newData.dataSource || this.dataSource;
   this.lastUpdated = new Date();
-  this.nextUpdate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // Next week
+  this.nextUpdate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   this.isStale = false;
   return this.save();
 };

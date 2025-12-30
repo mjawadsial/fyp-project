@@ -3,14 +3,10 @@ const aiReportService = require('../services/aiReportService');
 const aiReportUsageService = require('../services/aiReportUsageService');
 const typoCorrectionService = require('../services/typoCorrectionService');
 
-// @desc    Generate AI report for a listing
-// @route   POST /api/ai-reports/generate
-// @access  Private
 const generateReport = async (req, res) => {
   try {
     const { carData, images, obdData, listingId, generationType = 'pre-listing' } = req.body;
 
-    // Check AI report usage limits
     const usageCheck = await aiReportUsageService.checkUsageLimit(req.user._id);
     
     if (!usageCheck.canGenerate) {
@@ -29,7 +25,6 @@ const generateReport = async (req, res) => {
       });
     }
 
-    // Validate required data
     if (!carData || !carData.brand || !carData.model || !carData.year) {
       return res.status(400).json({
         success: false,
@@ -37,7 +32,6 @@ const generateReport = async (req, res) => {
       });
     }
 
-    // Correct typos in car data
     const { correctedData, corrections } = typoCorrectionService.correctTypos(carData);
     
     console.log('Generating AI report for:', correctedData.brand, correctedData.model, correctedData.year);
@@ -45,17 +39,13 @@ const generateReport = async (req, res) => {
       console.log('Typos corrected:', corrections);
     }
     
-    // Generate AI report with corrected data and OBD data
     const aiReportData = await aiReportService.generateVehicleReport(correctedData, images, obdData);
     
-    // Increment usage counter
     await aiReportUsageService.incrementUsage(req.user._id);
     
     let aiReport = null;
     let reportId = null;
 
-    // Only save to database if this is for an existing listing (post-listing generation)
-    // Pre-listing reports should NOT be saved until user clicks "Create Listing"
     console.log('Report generation type:', generationType, 'Listing ID:', listingId);
     if (listingId && generationType === 'post-listing') {
       console.log('Saving report to database (post-listing)');
@@ -86,7 +76,6 @@ const generateReport = async (req, res) => {
         { new: true, upsert: true, setDefaultsOnInsert: true }
       );
 
-      // Update the listing with the report reference
       await Listing.findByIdAndUpdate(listingId, {
         aiReportId: aiReport._id,
         hasAIReport: true
@@ -96,8 +85,6 @@ const generateReport = async (req, res) => {
     } else {
       console.log('NOT saving report to database (pre-listing) - will be saved when listing is created');
     }
-    // For pre-listing reports, don't save to DB - just return the data
-    // The report will be saved when the listing is created
 
     console.log('Returning report data, reportId:', reportId);
     res.json({
@@ -105,7 +92,7 @@ const generateReport = async (req, res) => {
       message: 'AI report generated successfully',
       data: {
         aiReport: aiReportData,
-        reportId: reportId, // null for pre-listing reports
+        reportId: reportId,
         corrections: corrections,
         usageInfo: {
           tier: usageCheck.tier,
@@ -125,9 +112,6 @@ const generateReport = async (req, res) => {
   }
 };
 
-// @desc    Get AI report by ID
-// @route   GET /api/ai-reports/:id
-// @access  Private
 const getReportById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -143,13 +127,8 @@ const getReportById = async (req, res) => {
       });
     }
 
-    // Allow admins to view any report, and all authenticated users to view reports
-    // Only generation is restricted by subscription tier
     const isAdmin = req.user.role === 'admin';
     const isReportOwner = aiReport.generatedBy._id.toString() === req.user._id.toString();
-    
-    // If user is neither admin nor owner, they can still view (public reports)
-    // This allows all authenticated users to view AI reports on listings
     
     res.json({
       success: true,
@@ -167,9 +146,6 @@ const getReportById = async (req, res) => {
   }
 };
 
-// @desc    Get AI report by listing ID
-// @route   GET /api/ai-reports/listing/:listingId
-// @access  Private
 const getReportByListing = async (req, res) => {
   try {
     const { listingId } = req.params;
@@ -184,10 +160,6 @@ const getReportByListing = async (req, res) => {
         message: 'No AI report found for this listing'
       });
     }
-
-    // Allow admins to view any report, and all authenticated users to view reports
-    // Only generation is restricted by subscription tier
-    // All authenticated users (Free, Basic, Standard, Premium, Ultimate) can view AI reports on listings
     
     res.json({
       success: true,
@@ -205,9 +177,6 @@ const getReportByListing = async (req, res) => {
   }
 };
 
-// @desc    Get user's AI report usage information
-// @route   GET /api/ai-reports/usage
-// @access  Private
 const getUsageInfo = async (req, res) => {
   try {
     const usageInfo = await aiReportUsageService.getUsageInfo(req.user._id);

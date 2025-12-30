@@ -2,21 +2,16 @@ const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { sendVerificationEmail, sendWelcomeEmail } = require('../utils/email');
 
-// Generate JWT Token
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || '7d',
   });
 };
 
-// @desc    Register user
-// @route   POST /api/auth/register
-// @access  Public
 const register = async (req, res) => {
   try {
     const { name, email, phone, password, location, bio, role } = req.body;
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
@@ -25,7 +20,6 @@ const register = async (req, res) => {
       });
     }
 
-    // Create user
     const user = await User.create({
       name,
       email,
@@ -36,10 +30,8 @@ const register = async (req, res) => {
       role: role || 'user'
     });
 
-    // Generate token
     const token = generateToken(user._id);
 
-    // Send welcome email (don't wait for it)
     sendWelcomeEmail(user.email, user.name).catch(err => 
       console.error('Failed to send welcome email:', err)
     );
@@ -61,14 +53,10 @@ const register = async (req, res) => {
   }
 };
 
-// @desc    Login user
-// @route   POST /api/auth/login
-// @access  Public
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Find user and include password for comparison
     const user = await User.findOne({ email }).select('+password');
     if (!user) {
       return res.status(401).json({
@@ -77,7 +65,6 @@ const login = async (req, res) => {
       });
     }
 
-    // Check password
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -86,7 +73,6 @@ const login = async (req, res) => {
       });
     }
 
-    // Generate token
     const token = generateToken(user._id);
 
     res.json({
@@ -106,9 +92,6 @@ const login = async (req, res) => {
   }
 };
 
-// @desc    Get current user
-// @route   GET /api/auth/me
-// @access  Private
 const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
@@ -126,9 +109,6 @@ const getMe = async (req, res) => {
   }
 };
 
-// @desc    Update user profile
-// @route   PUT /api/auth/profile
-// @access  Private
 const updateProfile = async (req, res) => {
   try {
     const { name, phone, bio, location } = req.body;
@@ -153,17 +133,12 @@ const updateProfile = async (req, res) => {
   }
 };
 
-// @desc    Change password
-// @route   PUT /api/auth/change-password
-// @access  Private
 const changePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
-    // Get user with password
     const user = await User.findById(req.user._id).select('+password');
 
-    // Check current password
     const isCurrentPasswordValid = await user.comparePassword(currentPassword);
     if (!isCurrentPasswordValid) {
       return res.status(400).json({
@@ -172,7 +147,6 @@ const changePassword = async (req, res) => {
       });
     }
 
-    // Update password
     user.password = newPassword;
     await user.save();
 
@@ -189,9 +163,6 @@ const changePassword = async (req, res) => {
   }
 };
 
-// @desc    Upload avatar
-// @route   POST /api/auth/upload-avatar
-// @access  Private
 const uploadAvatar = async (req, res) => {
   try {
     if (!req.file) {
@@ -201,7 +172,6 @@ const uploadAvatar = async (req, res) => {
       });
     }
 
-    // Update user avatar with Cloudinary URL
     const user = await User.findByIdAndUpdate(
       req.user._id,
       { avatar: req.file.path },
@@ -222,14 +192,10 @@ const uploadAvatar = async (req, res) => {
   }
 };
 
-// @desc    Send verification code
-// @route   POST /api/auth/send-verification
-// @access  Public
 const sendVerificationCode = async (req, res) => {
   try {
     const { email } = req.body;
 
-    // Check if user exists
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(404).json({
@@ -238,15 +204,12 @@ const sendVerificationCode = async (req, res) => {
       });
     }
 
-    // Generate 6-digit verification code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
 
-    // Save code and expiration (10 minutes)
     user.verificationCode = code;
     user.verificationCodeExpires = new Date(Date.now() + 10 * 60 * 1000);
     await user.save();
 
-    // Send email
     await sendVerificationEmail(email, code, user.name);
 
     res.json({
@@ -262,9 +225,6 @@ const sendVerificationCode = async (req, res) => {
   }
 };
 
-// @desc    Verify email code
-// @route   POST /api/auth/verify-code
-// @access  Public
 const verifyCode = async (req, res) => {
   try {
     const { email, code } = req.body;
@@ -277,7 +237,6 @@ const verifyCode = async (req, res) => {
       });
     }
 
-    // Check if code matches and hasn't expired
     if (user.verificationCode !== code) {
       return res.status(400).json({
         success: false,
@@ -292,7 +251,6 @@ const verifyCode = async (req, res) => {
       });
     }
 
-    // Mark user as verified
     user.isVerified = true;
     user.verificationCode = undefined;
     user.verificationCodeExpires = undefined;
@@ -321,5 +279,3 @@ module.exports = {
   sendVerificationCode,
   verifyCode
 };
-
-

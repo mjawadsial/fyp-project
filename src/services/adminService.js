@@ -1,8 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// Admin API service functions
 export const adminService = {
-  // Get admin statistics
+
   async getStats() {
     const response = await fetch(`${API_BASE_URL}/admin/stats`, {
       headers: {
@@ -18,7 +17,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Get pending reviews
   async getPendingReviews(page = 1, limit = 20) {
     const response = await fetch(`${API_BASE_URL}/admin/reviews/pending?page=${page}&limit=${limit}`, {
       headers: {
@@ -34,7 +32,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Approve review
   async approveReview(reviewId, adminNote = '') {
     const response = await fetch(`${API_BASE_URL}/admin/reviews/${reviewId}/approve`, {
       method: 'PUT',
@@ -52,7 +49,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Reject review
   async rejectReview(reviewId, adminNote = '') {
     const response = await fetch(`${API_BASE_URL}/admin/reviews/${reviewId}/reject`, {
       method: 'PUT',
@@ -70,7 +66,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Get all users
   async getUsers(page = 1, limit = 20, search = '') {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -92,7 +87,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Update user
   async updateUser(userId, userData) {
     const response = await fetch(`${API_BASE_URL}/admin/users/${userId}`, {
       method: 'PUT',
@@ -110,7 +104,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Get all listings
   async getListings(page = 1, limit = 20, status = 'all', search = '') {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -133,7 +126,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Delete listing
   async deleteListing(listingId) {
     const response = await fetch(`${API_BASE_URL}/admin/listings/${listingId}`, {
       method: 'DELETE',
@@ -150,7 +142,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Get all reports
   async getReports(page = 1, limit = 20, status = 'all') {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -172,7 +163,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Update report status
   async updateReportStatus(reportId, status, adminNote = '') {
     const response = await fetch(`${API_BASE_URL}/admin/reports/${reportId}`, {
       method: 'PUT',
@@ -190,7 +180,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Send message to user
   async sendMessage(to, subject, content, priority = 'normal') {
     const response = await fetch(`${API_BASE_URL}/admin/messages`, {
       method: 'POST',
@@ -208,7 +197,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Get user messages
   async getUserMessages(userId, page = 1, limit = 20) {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -229,7 +217,6 @@ export const adminService = {
     return response.json();
   },
 
-  // Get notifications
   async getNotifications(page = 1, limit = 20, unreadOnly = false) {
     const params = new URLSearchParams({
       page: page.toString(),

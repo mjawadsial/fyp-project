@@ -38,7 +38,6 @@ const messageSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Indexes
 messageSchema.index({ to: 1, isRead: 1 });
 messageSchema.index({ from: 1, to: 1, createdAt: -1 });
 messageSchema.index({ createdAt: -1 });

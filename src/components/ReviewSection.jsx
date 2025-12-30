@@ -9,8 +9,7 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
   const [totalReviews, setTotalReviews] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  
-  // Review form state
+
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -29,14 +28,14 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
         setAverageRating(data.data.averageRating || 0);
         setTotalReviews(data.data.totalReviews || 0);
       } else {
-        // If no reviews found, set defaults
+
         setReviews([]);
         setAverageRating(0);
         setTotalReviews(0);
       }
     } catch (error) {
       console.error('Error fetching reviews:', error);
-      // Set defaults on error
+
       setReviews([]);
       setAverageRating(0);
       setTotalReviews(0);

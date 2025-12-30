@@ -2,14 +2,12 @@ const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const multer = require('multer');
 
-// Configure Cloudinary
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-// Storage configuration for car images
 const carImageStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
@@ -22,7 +20,6 @@ const carImageStorage = new CloudinaryStorage({
   }
 });
 
-// Storage configuration for avatars
 const avatarStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
@@ -35,22 +32,20 @@ const avatarStorage = new CloudinaryStorage({
   }
 });
 
-// Multer upload instances
 const uploadCarImage = multer({ 
   storage: carImageStorage,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
+    fileSize: 5 * 1024 * 1024
   }
 });
 
 const uploadAvatar = multer({ 
   storage: avatarStorage,
   limits: {
-    fileSize: 2 * 1024 * 1024 // 2MB limit
+    fileSize: 2 * 1024 * 1024
   }
 });
 
-// Helper function to delete image from Cloudinary
 const deleteImage = async (publicId) => {
   try {
     await cloudinary.uploader.destroy(publicId);
@@ -61,7 +56,6 @@ const deleteImage = async (publicId) => {
   }
 };
 
-// Helper function to extract public ID from Cloudinary URL
 const getPublicIdFromUrl = (url) => {
   if (!url) return null;
   const parts = url.split('/');
@@ -77,9 +71,6 @@ module.exports = {
   uploadAvatar,
   deleteImage,
   getPublicIdFromUrl,
-  /**
-   * Upload a base64 data URL to Cloudinary and return the secure URL
-   */
   async uploadBase64Image(dataUrl, folder = 'car-marketplace/temp') {
     try {
       if (!dataUrl || !dataUrl.startsWith('data:')) return null;
@@ -96,4 +87,3 @@ module.exports = {
     }
   }
 };
-

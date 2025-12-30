@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Purchase System - Architecture Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --bg-color: #ffffff;
+            --sidebar-bg: #f8fafc;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --code-bg: #f3f4f6;
+            --hover-color: #eff6ff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1rem;
+        }
+
+        .nav-menu li {
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-menu a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            font-size: 0.9375rem;
+        }
+
+        .nav-menu a:hover {
+            background-color: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .nav-menu a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 3rem 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 4rem;
+            scroll-margin-top: 2rem;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-light);
+            font-size: 1.125rem;
+        }
+
+        .subsection {
+            margin-bottom: 3rem;
+        }
+
+        .subsection h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 1rem;
+            margin-top: 2rem;
+        }
+
+        .subsection h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .subsection p {
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .subsection ul, .subsection ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .subsection li {
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        /* Diagram Container */
+        .diagram-container {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .diagram-container .mermaid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+        }
+
+        /* Component List */
+        .component-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .component-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .component-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            font-size: 1.125rem;
+        }
+
+        .component-card ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .component-card li {
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .component-card li:before {
+            content: "•";
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: var(--text-light);
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .toc h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .toc li {
+            margin-bottom: 0.5rem;
+        }
+
+        .toc a {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .toc a:hover {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>Architecture Docs</h1>
+                <p>Car Purchase System</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#overview" class="nav-link">System Overview</a></li>
+                <li><a href="#authentication" class="nav-link">Authentication Flow</a></li>
+                <li><a href="#ai-report" class="nav-link">AI Report Generation</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- System Overview Section -->
+            <section id="overview" class="section">
+                <div class="section-header">
+                    <h2>System Architecture Overview</h2>
+                    <p>High-level architecture and component breakdown of the Car Purchase System</p>
+                </div>
+
+                <div class="subsection">
+                    <h3>High-Level Architecture</h3>
+                    <div class="diagram-container">
+                        <div class="mermaid">
+graph TB
+    subgraph "Client Layer"
+        Browser[Web Browser]
+        ReactApp[React Application<br/>Vite + React Router]
+    end
+    
+    subgraph "Frontend Services"
+        AuthContext[AuthContext<br/>State Management]
+        APIServices[API Services<br/>Axios Instances]
+    end
+    
+    subgraph "Backend API"
+        ExpressServer[Express.js Server<br/>Port 5000]
+        Routes[Route Handlers]
+        Controllers[Controllers<br/>Business Logic]
+        Middleware[Middleware<br/>Auth, Validation, Upload]
+    end
+    
+    subgraph "Data Layer"
+        MongoDB[(MongoDB<br/>Database)]
+        Mongoose[Mongoose ODM]
+    end
+    
+    subgraph "External Services"
+        Cloudinary[Cloudinary<br/>Image Storage]
+        OpenRouter[OpenRouter API<br/>AI Models]
+        GoogleCSE[Google Custom Search<br/>Price Scraping]
+        Email[Nodemailer<br/>Email Service]
+    end
+    
+    Browser --> ReactApp
+    ReactApp --> AuthContext
+    ReactApp --> APIServices
+    APIServices --> ExpressServer
+    ExpressServer --> Middleware
+    Middleware --> Routes
+    Routes --> Controllers
+    Controllers --> Mongoose
+    Mongoose --> MongoDB
+    Controllers --> Cloudinary
+    Controllers --> OpenRouter
+    Controllers --> GoogleCSE
+    Controllers --> Email
+    
+    style Browser fill:#e1f5ff
+    style ReactApp fill:#e1f5ff
+    style ExpressServer fill:#fff4e1
+    style MongoDB fill:#e8f5e9
+    style Cloudinary fill:#f3e5f5
+    style OpenRouter fill:#f3e5f5
+    style GoogleCSE fill:#f3e5f5
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>Component Breakdown</h3>
+                    
+                    <h4>Frontend Components</h4>
+                    <div class="component-list">
+                        <div class="component-card">
+                            <h4>React Application</h4>
+                            <ul>
+                                <li>Single Page Application</li>
+                                <li>Client-side routing</li>
+                                <li>Component-based architecture</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Context API</h4>
+                            <ul>
+                                <li>Global state management</li>
+                                <li>Authentication state</li>
+                                <li>User session handling</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Service Layer</h4>
+                            <ul>
+                                <li>Abstraction layer for API calls</li>
+                                <li>Axios instances</li>
+                                <li>Request interceptors</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Components</h4>
+                            <ul>
+                                <li>Reusable UI components</li>
+                                <li>TailwindCSS styling</li>
+                                <li>shadcn/ui integration</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4>Backend Components</h4>
+                    <div class="component-list">
+                        <div class="component-card">
+                            <h4>Express Server</h4>
+                            <ul>
+                                <li>HTTP server</li>
+                                <li>Middleware pipeline</li>
+                                <li>Port 5000</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Route Handlers</h4>
+                            <ul>
+                                <li>URL routing</li>
+                                <li>HTTP method handling</li>
+                                <li>Request delegation</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Controllers</h4>
+                            <ul>
+                                <li>Business logic</li>
+                                <li>Request processing</li>
+                                <li>Response formatting</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Models</h4>
+                            <ul>
+                                <li>Database schema definitions</li>
+                                <li>Mongoose schemas</li>
+                                <li>Data validation</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Middleware</h4>
+                            <ul>
+                                <li>Authentication</li>
+                                <li>Validation</li>
+                                <li>File upload handling</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Services</h4>
+                            <ul>
+                                <li>External integrations</li>
+                                <li>Complex business logic</li>
+                                <li>Reusable utilities</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4>External Services</h4>
+                    <div class="component-list">
+                        <div class="component-card">
+                            <h4>Cloudinary</h4>
+                            <ul>
+                                <li>Image hosting</li>
+                                <li>Image optimization</li>
+                                <li>CDN delivery</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>OpenRouter</h4>
+                            <ul>
+                                <li>AI model access</li>
+                                <li>GPT-4o support</li>
+                                <li>Gemini support</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Google CSE</h4>
+                            <ul>
+                                <li>Web search for price data</li>
+                                <li>Market price scraping</li>
+                                <li>Data aggregation</li>
+                            </ul>
+                        </div>
+                        <div class="component-card">
+                            <h4>Nodemailer</h4>
+                            <ul>
+                                <li>Email delivery service</li>
+                                <li>Notification emails</li>
+                                <li>SMTP integration</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Authentication Flow Section -->
+            <section id="authentication" class="section">
+                <div class="section-header">
+                    <h2>Authentication Flow</h2>
+                    <p>User authentication, token verification, and session management processes</p>
+                </div>
+
+                <div class="subsection">
+                    <h3>User Login Sequence</h3>
+                    <div class="diagram-container">
+                        <div class="mermaid">
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant AuthContext
+    participant Backend
+    participant Database
+    participant JWT
+    
+    User->>Frontend: Enter credentials
+    Frontend->>Backend: POST /api/auth/login<br/>{email, password}
+    Backend->>Database: Find user by email<br/>.select('+password')
+    Database-->>Backend: User document
+    Backend->>Backend: Compare password<br/>bcrypt.compare()
+    alt Password Valid
+        Backend->>JWT: Generate token<br/>jwt.sign({id}, secret)
+        JWT-->>Backend: JWT token
+        Backend-->>Frontend: {user, token}
+        Frontend->>AuthContext: login(user, token)
+        AuthContext->>LocalStorage: Store token
+        AuthContext->>Frontend: Update state
+        Frontend-->>User: Redirect to dashboard
+    else Password Invalid
+        Backend-->>Frontend: 401 Unauthorized
+        Frontend-->>User: Show error message
+    end
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>Token Verification Flow</h3>
+                    <div class="diagram-container">
+                        <div class="mermaid">
+sequenceDiagram
+    participant Frontend
+    participant AxiosInterceptor
+    participant Backend
+    participant AuthMiddleware
+    participant Database
+    
+    Frontend->>AxiosInterceptor: API Request
+    AxiosInterceptor->>AxiosInterceptor: Get token from localStorage
+    AxiosInterceptor->>Backend: Add Authorization header<br/>Bearer {token}
+    Backend->>AuthMiddleware: Extract token from header
+    AuthMiddleware->>AuthMiddleware: jwt.verify(token, secret)
+    alt Token Valid
+        AuthMiddleware->>Database: Find user by ID
+        Database-->>AuthMiddleware: User document
+        AuthMiddleware->>Backend: Attach user to req.user
+        Backend->>Backend: Process request
+        Backend-->>Frontend: Response
+    else Token Invalid/Expired
+        AuthMiddleware-->>Frontend: 401 Unauthorized
+        Frontend->>LocalStorage: Remove token
+        Frontend->>Frontend: Redirect to login
+    end
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>Protected Route Flow</h3>
+                    <div class="diagram-container">
+                        <div class="mermaid">
+graph LR
+    A[User Navigation] --> B{Token Exists?}
+    B -->|No| C[Redirect to Login]
+    B -->|Yes| D[AuthContext]
+    D --> E{User Loaded?}
+    E -->|No| F[Fetch User from API]
+    F --> G{Valid Token?}
+    G -->|No| C
+    G -->|Yes| H[Set User State]
+    E -->|Yes| I{isAuthenticated?}
+    H --> I
+    I -->|Yes| J[Render Protected Component]
+    I -->|No| C
+    
+    style A fill:#e1f5ff
+    style J fill:#c8e6c9
+    style C fill:#ffcdd2
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>Session Management</h3>
+                    <ol>
+                        <li><strong>Token Storage</strong>: JWT stored in localStorage</li>
+                        <li><strong>Token Expiration</strong>: Tokens expire after 7 days (configurable)</li>
+                        <li><strong>Auto-Refresh</strong>: On app load, validates token and fetches user</li>
+                        <li><strong>Auto-Logout</strong>: On 401 response, clears token and redirects</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- AI Report Generation Flow Section -->
+            <section id="ai-report" class="section">
+                <div class="section-header">
+                    <h2>AI Report Generation Flow</h2>
+                    <p>Complete pipeline for generating AI-powered vehicle condition reports</p>
+                </div>
+
+                <div class="subsection">
+                    <h3>Complete AI Report Generation Pipeline</h3>
+                    <div class="diagram-container">
+                        <div class="mermaid">
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant UsageService
+    participant PriceService
+    participant Cloudinary
+    participant OpenRouter
+    participant Database
+    
+    User->>Frontend: Request AI Report
+    Frontend->>Backend: POST /api/listings/:id/generate-report
+    Backend->>UsageService: Check usage limits
+    UsageService->>Database: Query user subscription
+    alt Usage Limit Exceeded
+        Database-->>UsageService: Subscription details
+        UsageService-->>Backend: Limit exceeded
+        Backend-->>Frontend: 403 Forbidden<br/>Usage limit exceeded
+        Frontend-->>User: Show upgrade message
+    else Can Generate
+        Database-->>UsageService: Usage OK
+        UsageService-->>Backend: Can generate
+        Backend->>Database: Get listing with images
+        Database-->>Backend: Listing data
+        
+        Backend->>Backend: Prepare car data<br/>{brand, model, year, etc.}
+        
+        par Image Processing
+            Backend->>Cloudinary: Upload base64 images<br/>(if needed)
+            Cloudinary-->>Backend: Image URLs
+        and Price Data
+            Backend->>PriceService: Scrape market prices
+            PriceService->>PriceService: Query Google CSE
+            PriceService->>PriceService: Scrape PakWheels/OLX
+            PriceService->>PriceService: Calculate statistics
+            PriceService-->>Backend: Price data<br/>{basePrice, range, confidence}
+        end
+        
+        Backend->>Backend: Build AI prompt<br/>+ vehicle data<br/>+ price data<br/>+ OBD analysis
+        
+        Backend->>OpenRouter: POST /chat/completions<br/>Model: gemini-2.5-flash<br/>Images: [URLs]<br/>Prompt: [comprehensive]
+        
+        OpenRouter->>OpenRouter: Analyze images<br/>GPT-4o/Gemini Vision
+        
+        OpenRouter-->>Backend: JSON response<br/>{condition, scores, priceAssessment, etc.}
+        
+        Backend->>Backend: Extract JSON from response
+        Backend->>Backend: Sanitize report data
+        Backend->>Backend: Calculate price penalties
+        Backend->>Backend: Combine all data
+        
+        Backend->>Database: Save AI Report
+        Database-->>Backend: Report saved
+        
+        Backend->>UsageService: Increment usage counter
+        UsageService->>Database: Update user.aiReportUsage
+        
+        Backend->>Database: Update listing<br/>{hasAIReport: true, aiReportId}
+        
+        Backend-->>Frontend: AI Report data
+        Frontend->>Frontend: Display report
+        Frontend-->>User: Show comprehensive report
+    end
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>Price Penalty Calculation Flow</h3>
+                    <div class="diagram-container">
+                        <div class="mermaid">
+graph TB
+    A[Base Market Price] --> B{Check Mileage}
+    B -->|Excess Mileage| C[Calculate Mileage Penalty<br/>10 PKR per excess km]
+    B -->|Normal Mileage| D[No Mileage Penalty]
+    
+    C --> E{Check Images}
+    D --> E
+    
+    E -->|Missing Images| F[Calculate Image Penalty<br/>2% per missing image<br/>Max 10%]
+    E -->|All Images Present| G[No Image Penalty]
+    
+    F --> H{Check OBD Data}
+    G --> H
+    
+    H -->|No OBD Data| I[Add 5% OBD Penalty]
+    H -->|OBD Data Present| J{Check OBD Issues}
+    
+    I --> K{Check Condition Score}
+    J -->|Has Issues| L[Add OBD Issues Penalty<br/>1% per issue<br/>Max 5%]
+    J -->|No Issues| K
+    
+    L --> K
+    
+    K -->|Score < 10| M[Calculate Damage Penalty<br/>10 - score * 2%<br/>Max 18%]
+    K -->|Score = 10| N[No Damage Penalty]
+    
+    M --> O[Sum All Penalties<br/>Cap at 60%]
+    N --> O
+    
+    O --> P[Final Suggested Price<br/>= Base Price - Total Penalties]
+    
+    style A fill:#e3f2fd
+    style P fill:#c8e6c9
+    style C fill:#fff3e0
+    style F fill:#fff3e0
+    style I fill:#fff3e0
+    style L fill:#fff3e0
+    style M fill:#fff3e0
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3>Report Data Structure</h3>
+                    <div class="diagram-container">
+                        <div class="mermaid">
+graph LR
+    A[AI Report] --> B[Vehicle Info]
+    A --> C[Condition Assessment]
+    A --> D[Price Assessment]
+    A --> E[OBD Analysis]
+    A --> F[Image Analysis]
+    A --> G[Price Breakdown]
+    
+    B --> B1[Brand, Model, Year]
+    B --> B2[Color, Confidence]
+    
+    C --> C1[Exterior Condition<br/>Excellent/Good/Fair/Poor]
+    C --> C2[Interior Condition]
+    C --> C3[Condition Scores<br/>1-10 scale]
+    C --> C4[Damage Details]
+    
+    D --> D1[Market Price]
+    D --> D2[Suggested Range]
+    D --> D3[Confidence Score]
+    
+    E --> E1[Has Data Boolean]
+    E --> E2[Issues Array]
+    E --> E3[Recommendations]
+    
+    F --> F1[Individual Image Analysis]
+    F --> F2[Image Consistency Check]
+    F --> F3[Image Integrity Check]
+    F --> F4[Odometer Analysis]
+    
+    G --> G1[Base Market Price]
+    G --> G2[Penalties Breakdown]
+    G --> G3[Final Suggested Price]
+    
+    style A fill:#e1f5ff
+    style B fill:#f3e5f5
+    style C fill:#fff3e0
+    style D fill:#e8f5e9
+    style E fill:#fce4ec
+    style F fill:#e0f2f1
+    style G fill:#fff9c4
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35,
+                mirrorActors: true,
+                bottomMarginAdj: 1,
+                useMaxWidth: true,
+                rightAngles: false,
+                showSequenceNumbers: false
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    // Update active nav link
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Update active nav link on scroll
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        function updateActiveNav() {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveNav);
+        updateActiveNav(); // Initial call
+    </script>
+</body>
+</html>

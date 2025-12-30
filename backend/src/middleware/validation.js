@@ -1,6 +1,5 @@
 const { body, validationResult } = require('express-validator');
 
-// Validation result handler
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -15,7 +14,6 @@ const handleValidationErrors = (req, res, next) => {
   next();
 };
 
-// User validation rules
 const validateUserRegistration = [
   body('name')
     .trim()
@@ -49,7 +47,6 @@ const validateUserLogin = [
   handleValidationErrors
 ];
 
-// Listing validation rules
 const validateListing = [
   body('title')
     .trim()
@@ -92,7 +89,6 @@ const validateListing = [
   handleValidationErrors
 ];
 
-// Search and filter validation
 const validateSearch = [
   body('query')
     .optional()
@@ -121,5 +117,3 @@ module.exports = {
   validateListing,
   validateSearch
 };
-
-

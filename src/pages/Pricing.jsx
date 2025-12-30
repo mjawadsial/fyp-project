@@ -134,7 +134,6 @@ const Pricing = () => {
     return 'w-full py-3 px-6 rounded-lg font-semibold transition-colors duration-200 theme-button'; // Use theme button style
   };
 
-  // horizontal scroll/drag state
   const scrollerRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragStateRef = useRef({ startX: 0, scrollLeft: 0 });

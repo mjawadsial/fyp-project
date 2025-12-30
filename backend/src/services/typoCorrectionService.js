@@ -1,6 +1,5 @@
 class TypoCorrectionService {
   constructor() {
-    // Common car brand typos and corrections
     this.brandCorrections = {
       'toyotal': 'Toyota',
       'toyota': 'Toyota',
@@ -39,7 +38,6 @@ class TypoCorrectionService {
       'koenigsegg': 'Koenigsegg'
     };
 
-    // Common model name corrections
     this.modelCorrections = {
       'civic': 'Civic',
       'accord': 'Accord',
@@ -160,7 +158,6 @@ class TypoCorrectionService {
       'eqv': 'EQV'
     };
 
-    // Common color corrections
     this.colorCorrections = {
       'white': 'White',
       'black': 'Black',
@@ -195,16 +192,10 @@ class TypoCorrectionService {
     };
   }
 
-  /**
-   * Correct typos in car data
-   * @param {Object} carData - Car data object
-   * @returns {Object} Corrected car data
-   */
   correctTypos(carData) {
     const corrected = { ...carData };
     const corrections = [];
 
-    // Correct brand
     if (corrected.brand) {
       const originalBrand = corrected.brand;
       const correctedBrand = this.correctBrand(originalBrand);
@@ -214,7 +205,6 @@ class TypoCorrectionService {
       }
     }
 
-    // Correct model
     if (corrected.model) {
       const originalModel = corrected.model;
       const correctedModel = this.correctModel(originalModel);
@@ -224,7 +214,6 @@ class TypoCorrectionService {
       }
     }
 
-    // Correct color
     if (corrected.color) {
       const originalColor = corrected.color;
       const correctedColor = this.correctColor(originalColor);
@@ -240,11 +229,6 @@ class TypoCorrectionService {
     };
   }
 
-  /**
-   * Correct brand name
-   * @param {string} brand - Brand name
-   * @returns {string} Corrected brand name
-   */
   correctBrand(brand) {
     if (!brand) return brand;
     
@@ -252,11 +236,6 @@ class TypoCorrectionService {
     return this.brandCorrections[normalized] || brand;
   }
 
-  /**
-   * Correct model name
-   * @param {string} model - Model name
-   * @returns {string} Corrected model name
-   */
   correctModel(model) {
     if (!model) return model;
     
@@ -264,11 +243,6 @@ class TypoCorrectionService {
     return this.modelCorrections[normalized] || model;
   }
 
-  /**
-   * Correct color name
-   * @param {string} color - Color name
-   * @returns {string} Corrected color name
-   */
   correctColor(color) {
     if (!color) return color;
     
@@ -276,26 +250,14 @@ class TypoCorrectionService {
     return this.colorCorrections[normalized] || color;
   }
 
-  /**
-   * Get all available brand corrections
-   * @returns {Object} Brand corrections mapping
-   */
   getBrandCorrections() {
     return { ...this.brandCorrections };
   }
 
-  /**
-   * Get all available model corrections
-   * @returns {Object} Model corrections mapping
-   */
   getModelCorrections() {
     return { ...this.modelCorrections };
   }
 
-  /**
-   * Get all available color corrections
-   * @returns {Object} Color corrections mapping
-   */
   getColorCorrections() {
     return { ...this.colorCorrections };
   }

@@ -1,10 +1,6 @@
 const nodemailer = require('nodemailer');
 
-// Create transporter
 const createTransporter = () => {
-  // For development, use ethereal email (fake SMTP)
-  // For production, use real SMTP service (Gmail, SendGrid, etc.)
-  
   if (process.env.NODE_ENV === 'production' && process.env.EMAIL_HOST) {
     return nodemailer.createTransporter({
       host: process.env.EMAIL_HOST,
@@ -17,7 +13,6 @@ const createTransporter = () => {
     });
   }
   
-  // Development mode - log emails to console
   return nodemailer.createTransporter({
     host: 'smtp.ethereal.email',
     port: 587,
@@ -28,7 +23,6 @@ const createTransporter = () => {
   });
 };
 
-// Send verification code email
 const sendVerificationEmail = async (email, code, name) => {
   try {
     const transporter = createTransporter();
@@ -64,7 +58,6 @@ const sendVerificationEmail = async (email, code, name) => {
 
     const info = await transporter.sendMail(mailOptions);
     
-    // In development, log the preview URL
     if (process.env.NODE_ENV !== 'production') {
       console.log('📧 Verification email sent');
       console.log('Preview URL:', nodemailer.getTestMessageUrl(info));
@@ -78,7 +71,6 @@ const sendVerificationEmail = async (email, code, name) => {
   }
 };
 
-// Send welcome email
 const sendWelcomeEmail = async (email, name) => {
   try {
     const transporter = createTransporter();
@@ -130,7 +122,6 @@ const sendWelcomeEmail = async (email, name) => {
     return info;
   } catch (error) {
     console.error('Error sending welcome email:', error);
-    // Don't throw error for welcome email - it's not critical
     return null;
   }
 };
@@ -139,4 +130,3 @@ module.exports = {
   sendVerificationEmail,
   sendWelcomeEmail
 };
-

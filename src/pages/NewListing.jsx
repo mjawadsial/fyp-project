@@ -8,9 +8,8 @@ import ImageValidationAlert from '../components/ImageValidationAlert';
 import aiReportService from '../services/aiReportService';
 import { useImageValidation } from '../hooks/useImageValidation';
 
-
 const NewListing = () => {
-  // Image validation hook
+
   const { 
     validating, 
     validationResults, 
@@ -53,14 +52,12 @@ const NewListing = () => {
   const [obdData, setObdData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
-  // AI Report states
+
   const [aiReport, setAiReport] = useState(null);
   const [showAIReport, setShowAIReport] = useState(false);
   const [generatingReport, setGeneratingReport] = useState(false);
   const [currentListingId, setCurrentListingId] = useState(null);
-  
-  // AI Report confirmation modal states
+
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [usageInfo, setUsageInfo] = useState(null);
   const [aiReportId, setAiReportId] = useState(null);
@@ -68,16 +65,13 @@ const NewListing = () => {
   const navigate = useNavigate();
   const { token } = useAuth();
 
-
   const fuelTypes = ['Gasoline', 'Diesel', 'Electric', 'Hybrid', 'CNG', 'LPG'];
   const transmissionTypes = ['Automatic', 'Manual', 'CVT', 'Semi-Automatic'];
   const colorOptions = ['White', 'Black', 'Silver', 'Gray', 'Red', 'Blue', 'Green', 'Brown', 'Beige', 'Yellow', 'Orange', 'Custom'];
-  
-  // Generate years dynamically from 1980 to current year + 1 (for upcoming year) in descending order
+
   const currentYear = new Date().getFullYear();
   const startYear = 1980;
   const years = Array.from({ length: currentYear - startYear + 2 }, (_, i) => startYear + i).reverse();
-
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -97,12 +91,10 @@ const NewListing = () => {
     }
   };
 
-
-
   const handleExteriorImageChange = async (side, e) => {
     const file = e.target.files[0];
     if (file) {
-      // No blocking validation — accept image directly
+
       setExteriorImages(prev => ({
         ...prev,
         [side]: file
@@ -115,7 +107,7 @@ const NewListing = () => {
   const handleInteriorImageChange = async (side, e) => {
     const file = e.target.files[0];
     if (file) {
-      // No blocking validation — accept image directly
+
       setInteriorImages(prev => ({
         ...prev,
         [side]: file
@@ -142,7 +134,7 @@ const NewListing = () => {
   const handleDashboardImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      // No blocking validation — accept image directly
+
       setDashboardImage(file);
       setError(''); // Clear any previous errors
     }
@@ -164,8 +156,6 @@ const NewListing = () => {
     }
   };
 
-
-  // Check if minimum data is available for AI report
   const hasMinimumData = () => {
     const hasBasicInfo = formData.brand && formData.model && formData.year;
     const imageCount = Object.values(exteriorImages).filter(img => img).length + 
@@ -174,7 +164,6 @@ const NewListing = () => {
     return hasBasicInfo && imageCount >= 2;
   };
 
-  // Check usage limits and show confirmation modal
   const generateAIReport = async () => {
     if (!hasMinimumData()) {
       setError('Please provide brand, model, year, and at least 2 images before generating AI report');
@@ -182,7 +171,7 @@ const NewListing = () => {
     }
 
     try {
-      // Get usage information
+
       const usageData = await aiReportService.getRemainingGenerations();
       setUsageInfo(usageData);
       
@@ -190,8 +179,7 @@ const NewListing = () => {
         setError(usageData.message);
         return;
       }
-      
-      // Show confirmation modal
+
       setShowConfirmModal(true);
     } catch (error) {
       console.error('Error checking usage limits:', error);
@@ -199,14 +187,13 @@ const NewListing = () => {
     }
   };
 
-  // Actually generate the AI report (called from confirmation modal)
   const confirmGenerateAIReport = async () => {
     setGeneratingReport(true);
     setError('');
     setShowConfirmModal(false);
 
     try {
-      // Prepare car data for AI analysis
+
       const carData = {
         brand: formData.brand,
         model: formData.model,
@@ -216,20 +203,18 @@ const NewListing = () => {
         transmission: formData.transmission,
         color: formData.color,
         location: formData.location,
-        // Help CSE find precise results using user's title if present
+
         searchQuery: (formData.title && formData.title.trim().length > 0)
           ? formData.title.trim()
           : [formData.brand, formData.model, formData.year].filter(Boolean).join(' ')
       };
 
-      // Convert File objects to base64 for AI analysis
       const images = {
         exterior: {},
         interior: {},
         dashboard: null
       };
 
-      // Convert exterior images to base64
       for (const [side, file] of Object.entries(exteriorImages)) {
         if (file) {
           try {
@@ -246,7 +231,6 @@ const NewListing = () => {
         }
       }
 
-      // Convert interior images to base64
       for (const [side, file] of Object.entries(interiorImages)) {
         if (file) {
           try {
@@ -263,7 +247,6 @@ const NewListing = () => {
         }
       }
 
-      // Convert dashboard image to base64
       if (dashboardImage) {
         try {
           const base64 = await new Promise((resolve, reject) => {
@@ -279,8 +262,7 @@ const NewListing = () => {
       }
 
       console.log('Generating AI report with data:', carData);
-      
-      // Call new AI report service
+
       const response = await aiReportService.generateReport(
         carData,
         images,
@@ -292,11 +274,9 @@ const NewListing = () => {
       console.log('AI report response:', response);
       setAiReport(response.aiReport);
       setAiReportId(response.reportId);
-      
-      // Show the AI report modal
+
       setShowAIReport(true);
-      
-      // Update usage info
+
       setUsageInfo(prev => ({
         ...prev,
         remaining: response.usageInfo.remaining,
@@ -304,8 +284,7 @@ const NewListing = () => {
       }));
     } catch (error) {
       console.error('Error generating AI report:', error.response?.data || error.message);
-      
-      // Handle subscription requirement
+
       if (error.response?.data?.requiresSubscription && error.response?.data?.redirectToPricing) {
         const usageInfo = error.response?.data?.usageInfo;
         let message = 'AI report generation requires a subscription. You will be redirected to the pricing page. All your current form data will be lost. Do you want to continue?';
@@ -332,7 +311,6 @@ const NewListing = () => {
     }
   };
 
-  // Use AI suggested price
   const useAISuggestedPrice = (price) => {
     setFormData(prev => ({
       ...prev,
@@ -346,7 +324,6 @@ const NewListing = () => {
     setError('');
     setLoading(true);
 
-    // Basic validation
     if (!formData.title || !formData.brand || !formData.model || !formData.year || 
         !formData.mileage || !formData.askingPrice || !formData.description || 
         !formData.location.city) {
@@ -368,10 +345,9 @@ const NewListing = () => {
     }
 
     try {
-      // Create FormData for file uploads
+
       const formDataToSend = new FormData();
-      
-      // Add basic form data
+
       formDataToSend.append('title', formData.title);
       formDataToSend.append('brand', formData.brand);
       formDataToSend.append('model', formData.model);
@@ -388,17 +364,15 @@ const NewListing = () => {
       formDataToSend.append('location[country]', formData.location.country);
       formDataToSend.append('location[coordinates][lat]', formData.location.coordinates.lat);
       formDataToSend.append('location[coordinates][lng]', formData.location.coordinates.lng);
-      
-      // Add AI report data if available (pre-listing report that hasn't been saved yet)
+
       if (aiReport && !aiReportId) {
-        // Send the full report data to be saved when listing is created
+
         formDataToSend.append('aiReportData', JSON.stringify(aiReport));
       } else if (aiReportId) {
-        // If report was already saved (post-listing), just send the ID
+
         formDataToSend.append('aiReportId', aiReportId);
       }
 
-      // Add exterior images
       console.log('Exterior images:', exteriorImages);
       if (exteriorImages.front) {
         console.log('Adding front image:', exteriorImages.front);
@@ -417,7 +391,6 @@ const NewListing = () => {
         formDataToSend.append('right', exteriorImages.right);
       }
 
-      // Add interior images
       console.log('Interior images:', interiorImages);
       if (interiorImages.frontToBack) {
         console.log('Adding frontToBack image:', interiorImages.frontToBack);
@@ -428,13 +401,11 @@ const NewListing = () => {
         formDataToSend.append('backToFront', interiorImages.backToFront);
       }
 
-      // Add dashboard image
       if (dashboardImage) {
         console.log('Adding dashboard image:', dashboardImage);
         formDataToSend.append('dashboard', dashboardImage);
       }
 
-      // Add OBD data if available
       if (obdData) {
         formDataToSend.append('obdData', JSON.stringify(obdData));
       }
@@ -449,7 +420,7 @@ const NewListing = () => {
       if (response.data.success) {
         setCurrentListingId(response.data.data.listing._id);
         setError(''); // Clear any errors
-        // Don't navigate immediately, let user generate AI report first
+
       } else {
         setError('Failed to create listing. Please try again.');
       }
@@ -684,7 +655,6 @@ const NewListing = () => {
               required
             ></textarea>
           </div>
-
 
           {/* Image Upload */}
           <div className="mt-8 space-y-8">
@@ -1140,7 +1110,6 @@ const NewListing = () => {
           </div>
         )}
       </div>
-
 
       {/* AI Report Confirmation Modal */}
       <AIReportConfirmModal

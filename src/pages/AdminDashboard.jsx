@@ -16,7 +16,6 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch admin stats
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -33,7 +32,6 @@ const AdminDashboard = () => {
     fetchStats();
   }, []);
 
-  // Fetch data when tab changes
   useEffect(() => {
     const fetchTabData = async () => {
       try {
@@ -72,7 +70,7 @@ const AdminDashboard = () => {
     try {
       await adminService.approveReview(reviewId);
     setPendingReviews(prev => prev.filter(r => r._id !== reviewId));
-      // Refresh stats
+
       const statsResponse = await adminService.getStats();
       setStats(statsResponse.data);
     } catch (error) {
@@ -85,7 +83,7 @@ const AdminDashboard = () => {
     try {
       await adminService.rejectReview(reviewId);
     setPendingReviews(prev => prev.filter(r => r._id !== reviewId));
-      // Refresh stats
+
       const statsResponse = await adminService.getStats();
       setStats(statsResponse.data);
     } catch (error) {
@@ -143,7 +141,7 @@ const AdminDashboard = () => {
   };
 
   const handleSendMessage = (userId) => {
-    // TODO: Implement message modal
+
     console.log('Send message to user:', userId);
   };
 
@@ -152,7 +150,7 @@ const AdminDashboard = () => {
       try {
         await adminService.deleteListing(listingId);
         setListings(prev => prev.filter(l => l._id !== listingId));
-        // Refresh stats
+
         const statsResponse = await adminService.getStats();
         setStats(statsResponse.data);
       } catch (error) {

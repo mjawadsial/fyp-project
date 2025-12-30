@@ -13,8 +13,7 @@ const Profile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user: currentUser, isAuthenticated, token, loading: authLoading } = useAuth();
-  
-  // Image validation hook
+
   const { 
     validating, 
     validationResults, 
@@ -43,7 +42,6 @@ const Profile = () => {
   const [submittingReport, setSubmittingReport] = useState(false);
   const avatarInputRef = React.useRef(null);
 
-  // Contact info editing states
   const [editingContact, setEditingContact] = useState(false);
   const [contactFormData, setContactFormData] = useState({
     email: '',
@@ -59,15 +57,13 @@ const Profile = () => {
   const [updatingContact, setUpdatingContact] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
 
-  // Check if viewing own profile
   const isOwnProfile = isAuthenticated && currentUser && currentUser._id === id;
 
   useEffect(() => {
     const loadProfileData = async () => {
       try {
         setLoading(true);
-        
-        // Wait for AuthContext to finish loading if we're authenticated
+
         if (isAuthenticated && !currentUser) {
           console.log('Waiting for AuthContext to load user data...');
           return; // Exit early, this useEffect will run again when currentUser is available
@@ -75,7 +71,6 @@ const Profile = () => {
 
         console.log('Profile data loading:', { id, currentUser: currentUser?._id, isAuthenticated, token: !!token });
 
-        // If viewing own profile, use current user data
         if (id === currentUser?._id || !id) {
           if (!currentUser) {
             console.error('Current user not available');
@@ -84,8 +79,7 @@ const Profile = () => {
           }
           
           setUser(currentUser);
-          
-          // Fetch user's actual listings from API
+
           try {
             const response = await fetch(`http://localhost:5000/api/listings/my/listings`, {
               headers: {
@@ -98,8 +92,7 @@ const Profile = () => {
               const userListings = data.data.listings || [];
               console.log('Fetched user listings:', userListings.length);
               setUserListings(userListings);
-              
-              // Categorize listings by status
+
               setActiveListings(userListings.filter(listing => listing.status === 'active'));
               setUnlistedListings(userListings.filter(listing => listing.status === 'unlisted'));
               setSoldListings(userListings.filter(listing => listing.status === 'sold'));
@@ -119,15 +112,13 @@ const Profile = () => {
             setSoldListings([]);
           }
 
-          // Fetch user's reviews
           try {
             const reviewsResponse = await fetch(`http://localhost:5000/api/users/${currentUser._id}/reviews`);
             if (reviewsResponse.ok) {
               const reviewsData = await reviewsResponse.json();
               console.log('Fetched user reviews:', reviewsData.data.reviews?.length || 0);
               setReviews(reviewsData.data.reviews || []);
-              
-              // Update user stats with real review data
+
               setUser(prev => ({
                 ...prev,
                 stats: {
@@ -146,7 +137,7 @@ const Profile = () => {
             setReviews([]);
           }
         } else {
-          // Fetch other user's profile from API
+
           try {
             const response = await fetch(`http://localhost:5000/api/users/${id}`);
             if (response.ok) {
@@ -161,12 +152,11 @@ const Profile = () => {
             setUser(null);
           }
 
-          // Fetch other user's listings
           try {
             const response = await fetch(`http://localhost:5000/api/listings/user/${id}`);
             if (response.ok) {
               const data = await response.json();
-              // Filter out unlisted listings for other users
+
               const userListings = (data.data.listings || []).filter(listing => listing.status !== 'unlisted');
               setUserListings(userListings);
               setActiveListings(userListings.filter(listing => listing.status === 'active'));
@@ -187,7 +177,6 @@ const Profile = () => {
             setSoldListings([]);
           }
 
-          // Fetch other user's reviews
           try {
             const reviewsResponse = await fetch(`http://localhost:5000/api/users/${id}/reviews`);
             if (reviewsResponse.ok) {
@@ -221,7 +210,6 @@ const Profile = () => {
     loadProfileData();
   }, [id, currentUser, token, isAuthenticated]);
 
-  // Initialize contact form data when user changes
   useEffect(() => {
     if (user && isOwnProfile) {
       setContactFormData({
@@ -238,26 +226,21 @@ const Profile = () => {
     }
   }, [user, isOwnProfile]);
 
-  // Switch to active tab if viewing other user's profile and on unlisted tab
   useEffect(() => {
-    // Only switch away from unlisted tab if viewing someone else's profile
-    // Don't run while auth is loading
+
     if (!authLoading && !isOwnProfile && activeListingsTab === 'unlisted') {
       setActiveListingsTab('active');
     }
   }, [authLoading, isOwnProfile, activeListingsTab]);
 
-  // Save active tab to localStorage
   useEffect(() => {
     localStorage.setItem('profileActiveTab', activeTab);
   }, [activeTab]);
 
-  // Save listings tab to localStorage
   useEffect(() => {
     localStorage.setItem('profileListingsTab', activeListingsTab);
   }, [activeListingsTab]);
 
-  // Contact info handlers
   const handleContactChange = (e) => {
     const { name, value, type, checked } = e.target;
     
@@ -281,7 +264,7 @@ const Profile = () => {
   const handleUpdateContact = async () => {
     setUpdatingContact(true);
     try {
-      // Update contact (email/privacy) and profile (phone/bio/location) separately
+
       const [contactResp, profileResp] = await Promise.all([
         updateContactInfo({
           email: contactFormData.email,
@@ -321,7 +304,6 @@ const Profile = () => {
     }
   };
 
-  // Avatar upload handler
   const handleAvatarUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -331,7 +313,6 @@ const Profile = () => {
       return;
     }
 
-    // Validate image for NSFW content
     console.log('Validating avatar image...', file.name);
     const validationResult = await validateImage(file, 'profile');
     console.log('Validation result:', validationResult);
@@ -381,15 +362,14 @@ const Profile = () => {
     }
   };
 
-  // Handle phone contact
   const handlePhoneClick = async (phoneNumber) => {
     try {
-      // Try to copy to clipboard (works on HTTPS or localhost)
+
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(phoneNumber);
         alert('Phone number copied to clipboard!');
       } else {
-        // Fallback for non-secure contexts
+
         const textArea = document.createElement('textarea');
         textArea.value = phoneNumber;
         document.body.appendChild(textArea);
@@ -400,20 +380,19 @@ const Profile = () => {
       }
     } catch (error) {
       console.error('Error copying phone number:', error);
-      // Fallback: just show modal
+
       setShowEmailModal(true);
     }
   };
 
-  // Handle email contact
   const handleEmailClick = async (email) => {
     try {
-      // Try to copy to clipboard (works on HTTPS or localhost)
+
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(email);
         alert('Email copied to clipboard!');
       } else {
-        // Fallback for non-secure contexts
+
         const textArea = document.createElement('textarea');
         textArea.value = email;
         document.body.appendChild(textArea);
@@ -424,12 +403,11 @@ const Profile = () => {
       }
     } catch (error) {
       console.error('Error copying email:', error);
-      // Fallback: just show modal
+
       setShowEmailModal(true);
     }
   };
 
-  // Open email service
   const openEmailService = (service, email) => {
     const emailServices = {
       gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${email}`,
@@ -442,24 +420,21 @@ const Profile = () => {
     setShowEmailModal(false);
   };
 
-  // Handle WhatsApp contact
   const handleWhatsAppClick = (phoneNumber) => {
     try {
-      // Remove any non-numeric characters and ensure it starts with country code
+
       let cleanNumber = phoneNumber.replace(/\D/g, '');
-      
-      // If number doesn't start with country code, assume it's Pakistani (+92)
+
       if (!cleanNumber.startsWith('92')) {
         if (cleanNumber.startsWith('0')) {
-          // Remove leading 0 and add 92
+
           cleanNumber = '92' + cleanNumber.substring(1);
       } else {
-          // Add 92 prefix
+
           cleanNumber = '92' + cleanNumber;
         }
       }
-      
-      // Open WhatsApp with the phone number
+
       const whatsappUrl = `https://wa.me/${cleanNumber}`;
       window.open(whatsappUrl, '_blank');
     } catch (error) {
@@ -468,9 +443,8 @@ const Profile = () => {
     }
   };
 
-  // Listing management handlers
   const handleEditListing = (listingId) => {
-    // Navigate to edit page using React Router
+
     navigate(`/listings/${listingId}/edit`);
   };
 
@@ -488,7 +462,7 @@ const Profile = () => {
       });
 
       if (response.ok) {
-        // Remove from local state - use _id instead of id
+
         setUserListings(prev => prev.filter(listing => listing._id !== listingId));
         setActiveListings(prev => prev.filter(listing => listing._id !== listingId));
         setUnlistedListings(prev => prev.filter(listing => listing._id !== listingId));
@@ -522,13 +496,11 @@ const Profile = () => {
       if (response.ok) {
         const data = await response.json();
         console.log('Success response:', data);
-        
-        // Update local state
+
         setUserListings(prev => prev.map(listing => 
           listing._id === listingId ? { ...listing, status: newStatus } : listing
         ));
-        
-        // Update categorized lists
+
         if (newStatus === 'active') {
           const listing = userListings.find(l => l._id === listingId);
           setActiveListings(prev => [...prev, listing]);
@@ -565,12 +537,11 @@ const Profile = () => {
       });
 
       if (response.ok) {
-        // Update local state
+
         setUserListings(prev => prev.map(listing => 
           listing._id === listingId ? { ...listing, status: 'sold' } : listing
         ));
-        
-        // Move from active/unlisted to sold
+
         setSoldListings(prev => [...prev, userListings.find(l => l._id === listingId)]);
         setActiveListings(prev => prev.filter(l => l._id !== listingId));
         setUnlistedListings(prev => prev.filter(l => l._id !== listingId));
@@ -857,7 +828,7 @@ const Profile = () => {
                             {/* Car Image */}
                             <div className="relative h-48 bg-gray-700">
                               {(() => {
-                                // Get first available image from the database structure
+
                                 const getFirstImage = () => {
                                   if (listing.images?.exterior) {
                                     const exteriorImages = Object.values(listing.images.exterior).filter(img => img);
@@ -1034,7 +1005,7 @@ const Profile = () => {
                             {/* Car Image */}
                             <div className="relative h-48 bg-gray-700">
                               {(() => {
-                                // Get first available image from the database structure
+
                                 const getFirstImage = () => {
                                   if (listing.images?.exterior) {
                                     const exteriorImages = Object.values(listing.images.exterior).filter(img => img);
@@ -1211,7 +1182,7 @@ const Profile = () => {
                             {/* Car Image */}
                             <div className="relative h-48 bg-gray-700">
                               {(() => {
-                                // Get first available image from the database structure
+
                                 const getFirstImage = () => {
                                   if (listing.images?.exterior) {
                                     const exteriorImages = Object.values(listing.images.exterior).filter(img => img);
@@ -1550,7 +1521,7 @@ const Profile = () => {
                   </button>
                   <button
                   onClick={() => {
-                    // Handle report submission
+
                     setShowReportModal(false);
                     alert('Report submitted successfully');
                   }}

@@ -1,10 +1,7 @@
 import axiosInstance from '../utils/axiosConfig';
 
 class AIReportService {
-  /**
-   * Check if user can generate AI report based on their subscription tier
-   * @returns {Promise<Object>} Usage check result
-   */
+  
   async checkUsageLimit() {
     try {
       const response = await axiosInstance.get('/ai-reports/usage');
@@ -15,15 +12,7 @@ class AIReportService {
     }
   }
 
-  /**
-   * Generate AI report for a listing
-   * @param {Object} carData - Car information
-   * @param {Object} images - Image data
-   * @param {string} obdData - OBD data
-   * @param {string} listingId - Optional listing ID for post-listing reports
-   * @param {string} generationType - 'pre-listing' or 'post-listing'
-   * @returns {Promise<Object>} Generated report data
-   */
+  
   async generateReport(carData, images, obdData, listingId = null, generationType = 'pre-listing') {
     try {
       const response = await axiosInstance.post('/ai-reports/generate', {
@@ -40,18 +29,13 @@ class AIReportService {
     }
   }
 
-  /**
-   * Get AI report by ID
-   * @param {string} reportId - Report ID
-   * @returns {Promise<Object|null>} Report data or null if not found/no access
-   */
+  
   async getReportById(reportId) {
     try {
       const response = await axiosInstance.get(`/ai-reports/${reportId}`);
       return response.data.data.aiReport;
     } catch (error) {
-      // Don't throw on 403 (access denied) or 404 (not found) - just return null
-      // These are expected when users try to access reports they don't have access to
+
       if (error.response && (error.response.status === 403 || error.response.status === 404)) {
         console.log('AI report not accessible:', error.response.status);
         return null;
@@ -61,11 +45,7 @@ class AIReportService {
     }
   }
 
-  /**
-   * Get AI report by listing ID
-   * @param {string} listingId - Listing ID
-   * @returns {Promise<Object>} Report data
-   */
+  
   async getReportByListing(listingId) {
     try {
       const response = await axiosInstance.get(`/ai-reports/listing/${listingId}`);
@@ -76,10 +56,7 @@ class AIReportService {
     }
   }
 
-  /**
-   * Get remaining generations for current user
-   * @returns {Promise<Object>} Usage information with remaining counts
-   */
+  
   async getRemainingGenerations() {
     try {
       const usageInfo = await this.checkUsageLimit();
@@ -101,13 +78,12 @@ class AIReportService {
           const monthlyLimit = limits.monthly || 0;
           const monthlyUsed = usageInfo.monthlyCount || 0;
           remaining = monthlyLimit - monthlyUsed;
-          
-          // Use subscription expiration date (one month from tier change) instead of monthly reset
+
           if (usageInfo.subscriptionExpiresAt) {
             resetDate = new Date(usageInfo.subscriptionExpiresAt);
             message = `${remaining} of ${monthlyLimit} monthly generations remaining (expires on ${resetDate.toLocaleDateString()})`;
           } else if (usageInfo.lastMonthlyReset) {
-            // Fallback to monthly reset if expiration date not available
+
             const nextReset = new Date(usageInfo.lastMonthlyReset);
             nextReset.setMonth(nextReset.getMonth() + 1);
             resetDate = nextReset;
@@ -135,11 +111,7 @@ class AIReportService {
     }
   }
 
-  /**
-   * Format usage message for display
-   * @param {Object} usageInfo - Usage information
-   * @returns {string} Formatted message
-   */
+  
   formatUsageMessage(usageInfo) {
     const limits = usageInfo.limits || {};
     
@@ -166,11 +138,7 @@ class AIReportService {
     }
   }
 
-  /**
-   * Check if user has reached their limit
-   * @param {Object} usageInfo - Usage information
-   * @returns {boolean} True if limit reached
-   */
+  
   hasReachedLimit(usageInfo) {
     const limits = usageInfo.limits || {};
     

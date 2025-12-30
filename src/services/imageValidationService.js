@@ -1,25 +1,16 @@
-/**
- * Image Validation Service
- * Handles NSFW detection, image tampering detection, and content validation
- * Uses client-side AI models for real-time validation
- */
+
 
 class ImageValidationService {
   constructor() {
-    // Access environment variables safely in browser
+
     this.apiKey = import.meta.env.VITE_OPEN_ROUTER_KEY;
     this.baseUrl = 'https://openrouter.ai/api/v1';
     this.isInitialized = false; // Disable validation entirely as per product decision
   }
 
-  /**
-   * Validate image for NSFW content and tampering
-   * @param {File} imageFile - Image file to validate
-   * @param {string} context - Context of validation ('profile', 'listing', 'general')
-   * @returns {Promise<Object>} Validation results
-   */
+  
   async validateImage(imageFile, context = 'general') {
-    // Completely bypass validation and always allow
+
     return {
       isValid: true,
       nsfw: { detected: false, confidence: 0, details: [], category: 'none' },
@@ -29,13 +20,9 @@ class ImageValidationService {
     };
   }
 
-  /**
-   * Basic client-side image validation
-   * @param {File} imageFile - Image file to validate
-   * @returns {Object} Basic validation result
-   */
+  
   basicImageValidation(imageFile) {
-    // Check file type
+
     if (!imageFile.type.startsWith('image/')) {
       return {
         isValid: false,
@@ -46,7 +33,6 @@ class ImageValidationService {
       };
     }
 
-    // Check file size (max 10MB)
     if (imageFile.size > 10 * 1024 * 1024) {
       return {
         isValid: false,
@@ -57,7 +43,6 @@ class ImageValidationService {
       };
     }
 
-    // Check minimum file size (at least 1KB)
     if (imageFile.size < 1024) {
       return {
         isValid: false,
@@ -68,7 +53,6 @@ class ImageValidationService {
       };
     }
 
-    // Basic filename check for obvious inappropriate content
     const fileName = imageFile.name.toLowerCase();
     const inappropriateKeywords = [
       'ahegao', 'nsfw', 'porn', 'sex', 'nude', 'naked', 'explicit', 'adult',
@@ -85,15 +69,10 @@ class ImageValidationService {
       };
     }
 
-    // If all basic checks pass, return valid
     return { isValid: true };
   }
 
-  /**
-   * Convert file to base64
-   * @param {File} file - File to convert
-   * @returns {Promise<string>} Base64 string
-   */
+  
   fileToBase64(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -103,12 +82,7 @@ class ImageValidationService {
     });
   }
 
-  /**
-   * Call OpenRouter API for image validation
-   * @param {string} base64Image - Base64 encoded image
-   * @param {string} context - Validation context
-   * @returns {Promise<Object>} Validation results
-   */
+  
   async callValidationAPI(base64Image, context) {
       const prompt = `
       Analyze this image for content validation and integrity checks.
@@ -209,12 +183,11 @@ class ImageValidationService {
 
       const data = await response.json();
       const content = data.choices[0].message.content;
-      
-      // Extract JSON from response
+
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const result = JSON.parse(jsonMatch[0]);
-        // Validate the result structure
+
         if (result.nsfw && result.tampering && result.quality) {
           return result;
         } else {
@@ -231,12 +204,7 @@ class ImageValidationService {
     }
   }
 
-  /**
-   * Validate multiple images in batch
-   * @param {File[]} imageFiles - Array of image files
-   * @param {string} context - Validation context
-   * @returns {Promise<Object[]>} Array of validation results
-   */
+  
   async validateImages(imageFiles, context = 'general') {
     const validationPromises = imageFiles.map(file => 
       this.validateImage(file, context)
@@ -245,20 +213,12 @@ class ImageValidationService {
     return Promise.all(validationPromises);
   }
 
-  /**
-   * Check if image is safe for upload
-   * @param {Object} validationResult - Validation result object
-   * @param {string} context - Validation context
-   * @returns {Object} Safety check result
-   */
+  
   isImageSafe(validationResult, context = 'general') {
     return { isSafe: true, reasons: [], warnings: [] };
   }
 
-  /**
-   * Get fallback validation result when API fails
-   * @returns {Object} Fallback validation result
-   */
+  
   getFallbackResult() {
     return {
       nsfw: {
@@ -284,11 +244,7 @@ class ImageValidationService {
     };
   }
 
-  /**
-   * Get validation summary for display
-   * @param {Object} validationResult - Validation result object
-   * @returns {Object} Summary for UI display
-   */
+  
   getValidationSummary(validationResult) {
     const { nsfw, tampering, quality } = validationResult;
     

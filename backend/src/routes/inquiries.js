@@ -5,7 +5,6 @@ const { auth } = require('../middleware/auth');
 const { body } = require('express-validator');
 const { handleValidationErrors } = require('../middleware/validation');
 
-// Validation rules
 const inquiryValidation = [
   body('contactMethod')
     .isIn(['email', 'phone'])
@@ -16,7 +15,6 @@ const inquiryValidation = [
   handleValidationErrors
 ];
 
-// Protected routes
 router.post('/:listingId', auth, inquiryValidation, recordInquiry);
 router.get('/:listingId/check', auth, checkInquiry);
 

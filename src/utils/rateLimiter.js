@@ -1,4 +1,4 @@
-// Simple rate limiter to prevent too many API requests
+
 class RateLimiter {
   constructor(maxRequests = 10, timeWindow = 60000) { // 10 requests per minute
     this.maxRequests = maxRequests;
@@ -8,11 +8,9 @@ class RateLimiter {
 
   canMakeRequest() {
     const now = Date.now();
-    
-    // Remove requests older than the time window
+
     this.requests = this.requests.filter(time => now - time < this.timeWindow);
-    
-    // Check if we can make a new request
+
     if (this.requests.length < this.maxRequests) {
       this.requests.push(now);
       return true;
@@ -31,10 +29,8 @@ class RateLimiter {
   }
 }
 
-// Create a global rate limiter instance
 export const apiRateLimiter = new RateLimiter(10, 60000); // 10 requests per minute
 
-// Wrapper function for fetch with rate limiting
 export const rateLimitedFetch = async (url, options = {}) => {
   if (!apiRateLimiter.canMakeRequest()) {
     const waitTime = apiRateLimiter.getTimeUntilNextRequest();

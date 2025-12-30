@@ -23,7 +23,6 @@ const ImageValidationAlert = ({ validationResult, onDismiss, showDetails = false
     }
   };
 
-  // Always hide validation banners now
   return null;
 
   return null;

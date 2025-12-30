@@ -32,8 +32,7 @@ const Login = () => {
     try {
       const { user, token } = await loginAPI(formData.email, formData.password);
       login(user, token);
-      
-      // Redirect to intended page or homepage
+
       const from = location.state?.from?.pathname || '/';
       navigate(from, { replace: true });
     } catch (err) {

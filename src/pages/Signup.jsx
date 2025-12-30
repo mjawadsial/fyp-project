@@ -27,7 +27,6 @@ const Signup = () => {
   const [loading, setLoading] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
 
-  // Auto-capitalize city input
   const capitalizeWords = (str) => {
     return str.replace(/\b\w/g, l => l.toUpperCase());
   };
@@ -71,7 +70,6 @@ const Signup = () => {
     e.preventDefault();
     setError('');
 
-    // Validation
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -114,8 +112,7 @@ const Signup = () => {
 
       const { user, token } = await signupAPI(userData);
       login(user, token);
-      
-      // Redirect to homepage
+
       navigate('/');
     } catch (err) {
       setError(err.message || 'Signup failed. Please try again.');

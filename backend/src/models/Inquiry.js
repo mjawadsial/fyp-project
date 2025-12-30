@@ -24,10 +24,8 @@ const inquirySchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Ensure a user can only inquire about a listing once
 inquirySchema.index({ user: 1, listing: 1 }, { unique: true });
 
-// Index for listing inquiries
 inquirySchema.index({ listing: 1 });
 
 module.exports = mongoose.model('Inquiry', inquirySchema);

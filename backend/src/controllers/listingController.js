@@ -6,13 +6,10 @@ const typoCorrectionService = require('../services/typoCorrectionService');
 const aiReportUsageService = require('../services/aiReportUsageService');
 const { deleteImage, getPublicIdFromUrl } = require('../utils/cloudinary');
 
-// Helper function to process images with AI
 async function processImagesWithAI(listingId, images) {
   try {
     const detectedFeatures = [];
     let odometerReading = { detected: null, confidence: null, source: 'none' };
-
-    // Process exterior images for feature detection
     if (images.exterior) {
       const exteriorImages = Object.values(images.exterior).filter(img => img);
       
@@ -26,7 +23,6 @@ async function processImagesWithAI(listingId, images) {
       }
     }
 
-    // Process dashboard image for odometer reading (priority)
     if (images.dashboard) {
       try {
         const odometer = await visionService.extractOdometerReading(images.dashboard);
@@ -38,7 +34,6 @@ async function processImagesWithAI(listingId, images) {
       }
     }
 
-    // Process interior images for odometer reading (fallback)
     if (!odometerReading.detected && images.interior) {
       const interiorImages = Object.values(images.interior).filter(img => img);
       
@@ -47,7 +42,7 @@ async function processImagesWithAI(listingId, images) {
           const odometer = await visionService.extractOdometerReading(imageUrl);
           if (odometer.detected && odometer.confidence > 0.5) {
             odometerReading = odometer;
-            break; // Use the first good reading
+            break;
           }
         } catch (error) {
           console.error('Error processing interior image:', error);
@@ -55,12 +50,10 @@ async function processImagesWithAI(listingId, images) {
       }
     }
 
-    // Remove duplicate features
     const uniqueFeatures = detectedFeatures.filter((feature, index, self) =>
       index === self.findIndex(f => f.name === feature.name)
     );
 
-    // Update the listing with AI results
     await Listing.findByIdAndUpdate(listingId, {
       'aiData.detectedFeatures': uniqueFeatures,
       'odometerReading': odometerReading,
@@ -78,9 +71,6 @@ async function processImagesWithAI(listingId, images) {
   }
 }
 
-// @desc    Get all listings with filters
-// @route   GET /api/listings
-// @access  Public
 const getListings = async (req, res) => {
   try {
     const {
@@ -99,7 +89,6 @@ const getListings = async (req, res) => {
       sortOrder = 'desc'
     } = req.query;
 
-    // Build filter object
     const filter = { status: 'active' };
 
     if (search) {
@@ -119,24 +108,19 @@ const getListings = async (req, res) => {
       if (maxPrice) filter.askingPrice.$lte = parseInt(maxPrice);
     }
 
-    // Build sort object
     const sort = {};
     sort[sortBy] = sortOrder === 'desc' ? -1 : 1;
 
-    // Calculate pagination
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
-    // Execute query
     const listings = await Listing.find(filter)
       .populate('seller', 'name email phone location avatar')
       .sort(sort)
       .skip(skip)
       .limit(parseInt(limit));
 
-    // Get total count for pagination
     const total = await Listing.countDocuments(filter);
 
-    // Transform MongoDB _id to id for frontend consistency
     const transformedListings = listings.map(listing => ({
       ...listing.toObject(),
       id: listing._id.toString()
@@ -163,9 +147,6 @@ const getListings = async (req, res) => {
   }
 };
 
-// @desc    Get single listing
-// @route   GET /api/listings/:id
-// @access  Public
 const getListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id)
@@ -179,10 +160,8 @@ const getListing = async (req, res) => {
       });
     }
 
-    // Increment view count
     await listing.incrementViews();
 
-    // Transform MongoDB _id to id for frontend consistency
     const transformedListing = {
       ...listing.toObject(),
       id: listing._id.toString()
@@ -201,16 +180,11 @@ const getListing = async (req, res) => {
   }
 };
 
-// @desc    Create new listing
-// @route   POST /api/listings
-// @access  Private
 const createListing = async (req, res) => {
   try {
-    // Debug: Log the request body to see what we're receiving
     console.log('Request body:', req.body);
     console.log('Request files:', req.files);
 
-    // Correct typos in car data
     const { correctedData, corrections } = typoCorrectionService.correctTypos({
       brand: req.body.brand,
       model: req.body.model,
@@ -221,13 +195,10 @@ const createListing = async (req, res) => {
       console.log('Typos corrected during listing creation:', corrections);
     }
 
-    // Handle nested location data from FormData
     let location = {};
     if (req.body.location) {
-      // If location comes as nested object
       location = req.body.location;
     } else {
-      // If location comes as separate fields (FormData format)
       location = {
         city: req.body['location[city]'] || req.body.city,
         country: req.body['location[country]'] || req.body.country || 'Pakistan',
@@ -260,34 +231,25 @@ const createListing = async (req, res) => {
       }
     };
 
-    // Don't set AI price data during listing creation - only set when AI report is actually generated
-    // This prevents false AI price display on listings without reports
-
-    // Initialize odometer reading
     listingData.odometerReading = {
       detected: null,
       confidence: null,
       source: 'none'
     };
 
-    // Ensure obdData is properly set
     if (!listingData.obdData) {
       listingData.obdData = null;
     }
 
-    // Handle AI report - either save new report or link existing one
     let aiReportId = null;
     
     if (req.body.aiReportId) {
-      // Existing report ID provided - just link it
       listingData.aiReportId = req.body.aiReportId;
       listingData.hasAIReport = true;
       aiReportId = req.body.aiReportId;
     } else if (req.body.aiReportData) {
-      // Pre-listing report data provided - save it now
       try {
         const { AIReport } = require('../models');
-        // Parse JSON string if it's a string (FormData sends JSON as string)
         let aiReportData = req.body.aiReportData;
         if (typeof aiReportData === 'string') {
           try {
@@ -299,7 +261,7 @@ const createListing = async (req, res) => {
         }
         
         const aiReportPayload = {
-          listing: null, // Will be set after listing creation
+          listing: null,
           generatedBy: req.user._id,
           generationType: 'pre-listing',
           ...aiReportData
@@ -312,7 +274,6 @@ const createListing = async (req, res) => {
         console.log('Pre-listing AI report saved:', aiReportId);
       } catch (error) {
         console.error('Error saving pre-listing AI report:', error);
-        // Don't fail listing creation if report save fails
       }
     }
 
@@ -320,27 +281,23 @@ const createListing = async (req, res) => {
     const listing = await Listing.create(listingData);
     console.log('Listing created successfully:', listing._id);
 
-    // Link AI report to listing if we have one
     if (aiReportId) {
       try {
         const { AIReport } = require('../models');
         await AIReport.findByIdAndUpdate(aiReportId, {
           listing: listing._id,
-          generationType: 'post-listing' // Update to post-listing since listing now exists
+          generationType: 'post-listing'
         });
         console.log('AI report linked to listing:', aiReportId);
       } catch (error) {
         console.error('Error linking AI report to listing:', error);
-        // Don't fail the listing creation if AI report linking fails
       }
     }
 
-    // Process images with AI asynchronously (don't block response)
     processImagesWithAI(listing._id, listingData.images).catch(error => {
       console.error('AI processing error:', error);
     });
 
-    // Update user stats
     try {
       await User.findByIdAndUpdate(req.user._id, {
         $inc: { 
@@ -351,7 +308,6 @@ const createListing = async (req, res) => {
       console.log('User stats updated successfully');
     } catch (userUpdateError) {
       console.error('Error updating user stats:', userUpdateError);
-      // Don't fail the listing creation if user stats update fails
     }
 
     res.status(201).json({
@@ -370,9 +326,6 @@ const createListing = async (req, res) => {
   }
 };
 
-// @desc    Update listing (restricted fields only)
-// @route   PUT /api/listings/:id
-// @access  Private
 const updateListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
@@ -384,7 +337,6 @@ const updateListing = async (req, res) => {
       });
     }
 
-    // Check if user owns the listing
     if (listing.seller.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -392,8 +344,6 @@ const updateListing = async (req, res) => {
       });
     }
 
-    // Only allow specific fields to be updated to prevent fraud
-    // Brand, Model, Year, Mileage, Fuel Type, Transmission, Images, OBD-II data, and AI Report cannot be changed
     const allowedFields = {
       title: req.body.title,
       description: req.body.description,
@@ -405,14 +355,12 @@ const updateListing = async (req, res) => {
       status: req.body.status
     };
 
-    // Remove undefined fields
     Object.keys(allowedFields).forEach(key => {
       if (allowedFields[key] === undefined) {
         delete allowedFields[key];
       }
     });
 
-    // Validate required fields if they're being updated
     if (allowedFields.title !== undefined && (!allowedFields.title || allowedFields.title.trim().length === 0)) {
       return res.status(400).json({
         success: false,
@@ -468,9 +416,6 @@ const updateListing = async (req, res) => {
   }
 };
 
-// @desc    Delete listing
-// @route   DELETE /api/listings/:id
-// @access  Private
 const deleteListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
@@ -482,7 +427,6 @@ const deleteListing = async (req, res) => {
       });
     }
 
-    // Check if user owns the listing
     if (listing.seller.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -490,13 +434,10 @@ const deleteListing = async (req, res) => {
       });
     }
 
-    // Delete associated reviews first
     await Review.deleteMany({ listing: listing._id });
 
-    // Delete associated AI report if it exists
     await AIReport.deleteMany({ listing: listing._id });
 
-    // Collect Cloudinary image public IDs
     const imageUrls = [
       listing.images?.dashboard,
       ...Object.values(listing.images?.exterior || {}),
@@ -519,10 +460,8 @@ const deleteListing = async (req, res) => {
       });
     }
 
-    // Delete the listing
     await Listing.findByIdAndDelete(req.params.id);
 
-    // Update user stats based on listing status
     const updateStats = {};
     if (listing.status === 'active') {
       updateStats['stats.activeListings'] = -1;
@@ -532,7 +471,6 @@ const deleteListing = async (req, res) => {
       updateStats['stats.soldCars'] = -1;
     }
     
-    // Always decrement total listings
     updateStats['stats.totalListings'] = -1;
 
     if (Object.keys(updateStats).length > 0) {
@@ -552,9 +490,6 @@ const deleteListing = async (req, res) => {
   }
 };
 
-// @desc    Get user's listings
-// @route   GET /api/listings/user/:userId
-// @access  Public
 const getUserListings = async (req, res) => {
   try {
     const { page = 1, limit = 12, status = 'active' } = req.query;
@@ -594,9 +529,6 @@ const getUserListings = async (req, res) => {
   }
 };
 
-// @desc    Get seller's other active listings
-// @route   GET /api/listings/user/:userId/other
-// @access  Public
 const getSellerOtherListings = async (req, res) => {
   try {
     const { exclude, limit = 3 } = req.query;
@@ -627,9 +559,6 @@ const getSellerOtherListings = async (req, res) => {
   }
 };
 
-// @desc    Add inquiry to listing
-// @route   POST /api/listings/:id/inquiry
-// @access  Private
 const addInquiry = async (req, res) => {
   try {
     const { message, contactMethod } = req.body;
@@ -657,9 +586,6 @@ const addInquiry = async (req, res) => {
   }
 };
 
-// @desc    Get current user's listings
-// @route   GET /api/listings/my-listings
-// @access  Private
 const getMyListings = async (req, res) => {
   try {
     const { page = 1, limit = 12, status } = req.query;
@@ -697,9 +623,6 @@ const getMyListings = async (req, res) => {
   }
 };
 
-// @desc    Update listing status
-// @route   PATCH /api/listings/:id/status
-// @access  Private
 const updateListingStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -719,7 +642,6 @@ const updateListingStatus = async (req, res) => {
       });
     }
 
-    // Check if user owns the listing
     if (listing.seller.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -731,31 +653,26 @@ const updateListingStatus = async (req, res) => {
     listing.status = status;
     await listing.save();
 
-    // Update user stats based on status changes
     const updateStats = {};
     
-    // Handle active listings count
     if (oldStatus === 'active' && status !== 'active') {
       updateStats['stats.activeListings'] = -1;
     } else if (oldStatus !== 'active' && status === 'active') {
       updateStats['stats.activeListings'] = 1;
     }
     
-    // Handle unlisted listings count
     if (oldStatus === 'unlisted' && status !== 'unlisted') {
       updateStats['stats.unlistedListings'] = -1;
     } else if (oldStatus !== 'unlisted' && status === 'unlisted') {
       updateStats['stats.unlistedListings'] = 1;
     }
     
-    // Handle sold cars count
     if (oldStatus !== 'sold' && status === 'sold') {
       updateStats['stats.soldCars'] = 1;
     } else if (oldStatus === 'sold' && status !== 'sold') {
       updateStats['stats.soldCars'] = -1;
     }
 
-    // Apply all stat updates
     if (Object.keys(updateStats).length > 0) {
       await User.findByIdAndUpdate(req.user._id, {
         $inc: updateStats
@@ -776,9 +693,6 @@ const updateListingStatus = async (req, res) => {
   }
 };
 
-// @desc    Process images with AI for feature detection and odometer reading
-// @route   POST /api/listings/:id/analyze
-// @access  Private
 const analyzeListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
@@ -790,7 +704,6 @@ const analyzeListing = async (req, res) => {
       });
     }
 
-    // Check if user owns the listing
     if (listing.seller.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -798,7 +711,6 @@ const analyzeListing = async (req, res) => {
       });
     }
 
-    // Process images with AI
     const aiResults = await processImagesWithAI(listing._id, listing.images);
     
     res.json({
@@ -815,15 +727,11 @@ const analyzeListing = async (req, res) => {
   }
 };
 
-// @desc    Generate AI report for listing
-// @route   POST /api/listings/:id/generate-report
-// @access  Private
 const generateAIReport = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
 
-    // Check AI report usage limits
     const usageCheck = await aiReportUsageService.checkUsageLimit(req.user._id);
     
     if (!usageCheck.canGenerate) {
@@ -841,7 +749,6 @@ const generateAIReport = async (req, res) => {
       });
     }
 
-    // Get the listing
     const listing = await Listing.findById(id).populate('seller', 'name email phone');
     if (!listing) {
       return res.status(404).json({
@@ -850,7 +757,6 @@ const generateAIReport = async (req, res) => {
       });
     }
 
-    // Check if user owns the listing
     if (listing.seller._id.toString() !== userId) {
       return res.status(403).json({
         success: false,
@@ -858,7 +764,6 @@ const generateAIReport = async (req, res) => {
       });
     }
 
-    // Check if listing has required data
     if (!listing.brand || !listing.model || !listing.year) {
       return res.status(400).json({
         success: false,
@@ -866,7 +771,6 @@ const generateAIReport = async (req, res) => {
       });
     }
 
-    // Prepare car data for AI analysis
     const carData = {
       brand: listing.brand,
       model: listing.model,
@@ -878,15 +782,12 @@ const generateAIReport = async (req, res) => {
       location: listing.location
     };
 
-    // Generate AI report
     console.log('Generating AI report for listing:', id);
     const aiReport = await aiReportService.generateVehicleReport(carData, listing.images);
 
-    // Increment usage counter
     await aiReportUsageService.incrementUsage(req.user._id);
 
 
-    // Update listing with AI report
     const updatedListing = await Listing.findByIdAndUpdate(
       id,
       {
@@ -919,14 +820,10 @@ const generateAIReport = async (req, res) => {
   }
 };
 
-// @desc    Generate AI report without requiring a listing (for pre-listing analysis)
-// @route   POST /api/listings/generate-ai-report
-// @access  Private
 const generateAIPreReport = async (req, res) => {
   try {
     const { carData, images, obdData } = req.body;
 
-    // Check AI report usage limits
     const usageCheck = await aiReportUsageService.checkUsageLimit(req.user._id);
     
     if (!usageCheck.canGenerate) {
@@ -944,7 +841,6 @@ const generateAIPreReport = async (req, res) => {
       });
     }
 
-    // Validate required data
     if (!carData || !carData.brand || !carData.model || !carData.year) {
       return res.status(400).json({
         success: false,
@@ -952,7 +848,6 @@ const generateAIPreReport = async (req, res) => {
       });
     }
 
-    // Correct typos in car data
     const { correctedData, corrections } = typoCorrectionService.correctTypos(carData);
     
     console.log('Generating pre-listing AI report for:', correctedData.brand, correctedData.model, correctedData.year);
@@ -960,10 +855,8 @@ const generateAIPreReport = async (req, res) => {
       console.log('Typos corrected:', corrections);
     }
     
-    // Generate AI report with corrected data and OBD data
     const aiReport = await aiReportService.generateVehicleReport(correctedData, images, obdData);
     
-    // Increment usage counter
     await aiReportUsageService.incrementUsage(req.user._id);
     
 
@@ -986,9 +879,6 @@ const generateAIPreReport = async (req, res) => {
 };
 
 
-// @desc    Mark listing as sold
-// @route   PATCH /api/listings/:id/mark-sold
-// @access  Private
 const markAsSold = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
@@ -999,7 +889,6 @@ const markAsSold = async (req, res) => {
       });
     }
 
-    // Check if user owns the listing
     if (listing.seller.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -1011,20 +900,16 @@ const markAsSold = async (req, res) => {
     listing.status = 'sold';
     await listing.save();
 
-    // Update user stats
     const updateStats = {};
     
-    // Decrease active listings if it was active
     if (oldStatus === 'active') {
       updateStats['stats.activeListings'] = -1;
     }
     
-    // Decrease unlisted listings if it was unlisted
     if (oldStatus === 'unlisted') {
       updateStats['stats.unlistedListings'] = -1;
     }
     
-    // Increase sold cars count
     updateStats['stats.soldCars'] = 1;
 
     await User.findByIdAndUpdate(req.user._id, {
@@ -1045,12 +930,8 @@ const markAsSold = async (req, res) => {
   }
 };
 
-// @desc    Get listing statistics
-// @route   GET /api/listings/stats
-// @access  Public
 const getListingStats = async (req, res) => {
   try {
-    // Count total listings (active and sold only, not deleted/unlisted)
     const totalListings = await Listing.countDocuments({
       status: { $in: ['active', 'sold'] }
     });

@@ -5,7 +5,6 @@ const { auth } = require('../middleware/auth');
 const { body } = require('express-validator');
 const { handleValidationErrors } = require('../middleware/validation');
 
-// Validation
 const reportValidation = [
   body('reason')
     .isIn(['spam', 'fake-listings', 'harassment', 'fraud', 'other'])
@@ -19,10 +18,6 @@ const reportValidation = [
   handleValidationErrors
 ];
 
-// @route   POST /api/reports/user/:userId
-// @desc    Report a user
-// @access  Private
 router.post('/user/:userId', auth, reportValidation, reportUser);
 
 module.exports = router;
-

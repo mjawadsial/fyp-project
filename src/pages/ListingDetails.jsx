@@ -32,7 +32,6 @@ const ListingDetails = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
-  // Transform images from database structure to flat array for display
   const getAllImages = () => {
     if (!listing) return [];
     const images = [];
@@ -54,7 +53,6 @@ const ListingDetails = () => {
 
   const allImages = getAllImages();
 
-  // Reset zoom when changing images
   useEffect(() => {
     if (showImageModal) {
       setIsZoomed(false);
@@ -62,7 +60,6 @@ const ListingDetails = () => {
     }
   }, [selectedImageIndex, showImageModal]);
 
-  // Keyboard navigation for image modal
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!showImageModal) return;
@@ -86,7 +83,6 @@ const ListingDetails = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showImageModal, selectedImageIndex, allImages.length]);
 
-  // Fetch listing data from backend
   useEffect(() => {
     const fetchListing = async () => {
       try {
@@ -100,8 +96,7 @@ const ListingDetails = () => {
         if (response.data.success) {
           console.log('Listing data:', response.data.data.listing);
           setListing(response.data.data.listing);
-          
-          // Fetch AI report if listing has one
+
           if (response.data.data.listing.hasAIReport && response.data.data.listing.aiReportId) {
             await fetchAIReport(response.data.data.listing.aiReportId);
           }
@@ -126,7 +121,6 @@ const ListingDetails = () => {
     }
   }, [id]);
 
-  // Fetch AI report by ID
   const fetchAIReport = async (reportId) => {
     try {
       setLoadingAIReport(true);
@@ -134,20 +128,19 @@ const ListingDetails = () => {
       if (report) {
         setAiReport(report);
       } else {
-        // AI report not accessible (403/404) - set to null and don't show error
+
         setAiReport(null);
         console.log('AI report not accessible for this listing');
       }
     } catch (error) {
       console.error('Error fetching AI report:', error);
-      // Don't set error state for AI report failures - just don't show the report
+
       setAiReport(null);
     } finally {
       setLoadingAIReport(false);
     }
   };
 
-  // Load reviews and check if user can review
   useEffect(() => {
     if (!listing) {
       console.log('No listing data yet, skipping review check');
@@ -165,8 +158,7 @@ const ListingDetails = () => {
 
     const checkReviewEligibility = async () => {
       try {
-        // Check if user has contacted seller locally
-        // Check if user has contacted seller
+
         const hasContacted = localStorage.getItem(`contacted_${id}`) === 'true';
       } catch (error) {
         console.error('Error checking review eligibility:', error);
@@ -177,14 +169,13 @@ const ListingDetails = () => {
     checkReviewEligibility();
   }, [id, listing]);
 
-  // Fetch seller's listings to calculate accurate stats
   useEffect(() => {
     const fetchSellerStats = async () => {
       if (!listing?.seller?._id && !listing?.seller?.id) return;
       
       try {
         const sellerId = listing.seller._id || listing.seller.id;
-        // Fetch all listings for the user (including sold ones)
+
         const response = await axios.get(`http://localhost:5000/api/listings/user/${sellerId}`, {
           params: {
             includeSold: true  // Explicitly request sold listings
@@ -192,7 +183,7 @@ const ListingDetails = () => {
         });
         
         if (response.data.success) {
-          // Calculate stats from actual listings
+
           const allListings = response.data.data.listings || [];
           const activeCount = allListings.filter(l => l.status === 'active').length;
           const soldCount = allListings.filter(l => l.status === 'sold').length;
@@ -204,7 +195,7 @@ const ListingDetails = () => {
         }
       } catch (error) {
         console.error('Error fetching seller stats:', error);
-        // Fallback to seller stats if API fails
+
         if (listing.seller.stats) {
           setSellerStats({
             activeListings: listing.seller.stats.activeListings || 0,
@@ -219,7 +210,6 @@ const ListingDetails = () => {
     }
   }, [listing]);
 
-  // Fetch seller's other listings
   useEffect(() => {
     const fetchOtherListings = async () => {
       if (!listing?.seller?._id && !listing?.seller?.id) return;
@@ -230,7 +220,7 @@ const ListingDetails = () => {
         const response = await axios.get(`http://localhost:5000/api/listings/user/${sellerId}/other?exclude=${id}&limit=3`);
         
         if (response.data.success) {
-          // Filter out unlisted listings - only show active and sold listings
+
           const allListings = response.data.data.listings || [];
           const filteredListings = allListings.filter(listing => listing.status === 'active' || listing.status === 'sold');
           setOtherListings(filteredListings);
@@ -247,7 +237,6 @@ const ListingDetails = () => {
     }
   }, [listing, id]);
 
-  // Function to manually generate AI report
   const generateAIReport = async () => {
     if (!listing || !user) return;
     
@@ -260,7 +249,7 @@ const ListingDetails = () => {
       });
       
       if (response.data.success) {
-        // Update the listing with the new AI report
+
         setListing(prev => ({
           ...prev,
           aiReport: response.data.data.aiReport,
@@ -275,7 +264,6 @@ const ListingDetails = () => {
     }
   };
 
-  // Early returns after all hooks are called
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center py-10" style={{
@@ -308,7 +296,6 @@ const ListingDetails = () => {
     );
   }
 
-  // Add a safety check to prevent rendering if critical data is missing
   if (!listing || !listing.title) {
     return (
       <div className="min-h-screen flex items-center justify-center py-10" style={{
@@ -323,8 +310,6 @@ const ListingDetails = () => {
     );
   }
 
-  // Only calculate price labels if listing data is available
-  // Use AI report data if available, otherwise fall back to listing data
   const aiPriceData = aiReport?.priceAssessment?.suggestedRange ? {
     lowerBound: aiReport.priceAssessment.suggestedRange.min,
     upperBound: aiReport.priceAssessment.suggestedRange.max,
@@ -339,7 +324,7 @@ const ListingDetails = () => {
 
   const handleReportReview = async (reviewId, reason, description) => {
     try {
-      // TODO: Implement API call to report review
+
       console.log('Reporting review:', { reviewId, reason, description });
       alert('Review report submitted successfully. Our team will review it.');
     } catch (error) {
@@ -348,14 +333,13 @@ const ListingDetails = () => {
     }
   };
 
-  // Handle phone contact
   const handlePhoneClick = async (phoneNumber) => {
     try {
-      // Try to copy to clipboard (works on HTTPS or localhost)
+
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(phoneNumber);
       } else {
-        // Fallback for non-secure contexts
+
         const textArea = document.createElement('textarea');
         textArea.value = phoneNumber;
         document.body.appendChild(textArea);
@@ -363,51 +347,46 @@ const ListingDetails = () => {
         document.execCommand('copy');
         document.body.removeChild(textArea);
       }
-      
-      // Record inquiry in database
+
       try {
         await recordInquiry(id, 'phone', phoneNumber);
       } catch (inquiryError) {
         console.error('Failed to record inquiry:', inquiryError);
-        // Continue anyway - user can still contact
+
       }
-      
-      // Check if mobile
+
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       
       if (isMobile) {
-        // Open phone app
+
         window.location.href = `tel:${phoneNumber}`;
       } else {
-        // Show success message on desktop
+
         alert('Phone number copied to clipboard!');
       }
       
       localStorage.setItem(`contacted_${id}`, 'true');
     } catch (err) {
       console.error('Failed to copy phone number:', err);
-      // Fallback: try to open phone app anyway
+
       window.location.href = `tel:${phoneNumber}`;
       setHasContactedSeller(true);
       localStorage.setItem(`contacted_${id}`, 'true');
     }
   };
 
-  // Handle WhatsApp contact
   const handleWhatsAppClick = async (phoneNumber) => {
     try {
-      // Clean phone number (remove spaces, dashes, etc.)
+
       const cleanPhone = phoneNumber.replace(/[\s\-\(\)]/g, '');
-      
-      // Record inquiry in database
+
       try {
         await recordInquiry(id, 'whatsapp', phoneNumber);
       } catch (inquiryError) {
         console.error('Failed to record inquiry:', inquiryError);
-        // Continue anyway - user can still contact
+
       }
-      
-      // Open WhatsApp
+
       const whatsappUrl = `https://wa.me/${cleanPhone}`;
       window.open(whatsappUrl, '_blank');
       
@@ -415,7 +394,7 @@ const ListingDetails = () => {
       localStorage.setItem(`contacted_${id}`, 'true');
     } catch (err) {
       console.error('Failed to open WhatsApp:', err);
-      // Fallback: try to open WhatsApp anyway
+
       const cleanPhone = phoneNumber.replace(/[\s\-\(\)]/g, '');
       const whatsappUrl = `https://wa.me/${cleanPhone}`;
       window.open(whatsappUrl, '_blank');
@@ -424,14 +403,13 @@ const ListingDetails = () => {
     }
   };
 
-  // Handle email contact
   const handleEmailClick = async (email) => {
     try {
-      // Try to copy to clipboard (works on HTTPS or localhost)
+
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(email);
       } else {
-        // Fallback for non-secure contexts
+
         const textArea = document.createElement('textarea');
         textArea.value = email;
         document.body.appendChild(textArea);
@@ -439,13 +417,12 @@ const ListingDetails = () => {
         document.execCommand('copy');
         document.body.removeChild(textArea);
       }
-      
-      // Record inquiry in database
+
       try {
         await recordInquiry(id, 'email', email);
       } catch (inquiryError) {
         console.error('Failed to record inquiry:', inquiryError);
-        // Continue anyway - user can still contact
+
       }
       
       setShowEmailModal(true);
@@ -453,14 +430,13 @@ const ListingDetails = () => {
       localStorage.setItem(`contacted_${id}`, 'true');
     } catch (err) {
       console.error('Failed to copy email:', err);
-      // Fallback: just show modal
+
       setShowEmailModal(true);
       setHasContactedSeller(true);
       localStorage.setItem(`contacted_${id}`, 'true');
     }
   };
 
-  // Open email service
   const openEmailService = (service, email) => {
     const emailServices = {
       gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${email}`,
@@ -1111,7 +1087,7 @@ const ListingDetails = () => {
           listingId={listing._id}
           listingTitle={listing.title}
           onReviewSubmit={() => {
-            // Refresh reviews after submission
+
             fetchReviews();
           }}
         />
@@ -1310,7 +1286,7 @@ const ListingDetails = () => {
           aiReport={aiReport}
           onClose={() => setShowAIReport(false)}
           onUsePrice={(price) => {
-            // Handle price usage if needed
+
             console.log('Use price:', price);
           }}
         />

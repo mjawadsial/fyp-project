@@ -1,6 +1,5 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// Login user
 export const login = async (email, password) => {
   try {
     const response = await fetch(`${API_URL}/auth/login`, {
@@ -24,7 +23,6 @@ export const login = async (email, password) => {
   }
 };
 
-// Register new user
 export const signup = async (userData) => {
   try {
     const response = await fetch(`${API_URL}/auth/register`, {
@@ -48,7 +46,6 @@ export const signup = async (userData) => {
   }
 };
 
-// Send verification code
 export const sendVerificationCode = async (email) => {
   try {
     const response = await fetch(`${API_URL}/auth/send-verification`, {
@@ -72,7 +69,6 @@ export const sendVerificationCode = async (email) => {
   }
 };
 
-// Verify code
 export const verifyCode = async (email, code) => {
   try {
     const response = await fetch(`${API_URL}/auth/verify-code`, {
@@ -96,7 +92,6 @@ export const verifyCode = async (email, code) => {
   }
 };
 
-// Get current user
 export const getCurrentUser = async (token) => {
   try {
     const response = await fetch(`${API_URL}/auth/me`, {
@@ -118,7 +113,6 @@ export const getCurrentUser = async (token) => {
   }
 };
 
-// Logout
 export const logout = () => {
   localStorage.removeItem('token');
   return Promise.resolve();

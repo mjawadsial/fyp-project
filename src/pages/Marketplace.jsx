@@ -4,7 +4,6 @@ import axios from 'axios';
 import { formatPrice } from '../utils/currency';
 import { getPriceLabel, getConfidenceLabel, getPriceDifferenceText } from '../utils/priceAnalysis';
 
-// Car Card Component - Horizontal Layout
 const CarCard = ({ listing }) => {
   const priceLabel = getPriceLabel(listing.askingPrice, listing.aiPriceRange);
   const confidenceLabel = getConfidenceLabel(listing.aiPriceRange?.confidence, listing.aiPriceRange);
@@ -16,7 +15,7 @@ const CarCard = ({ listing }) => {
         {/* Car Image - Left Side */}
         <div className="lg:w-80 flex-shrink-0">
       {(() => {
-        // Get first available image from the database structure
+
         const getFirstImage = () => {
           if (listing.images?.exterior) {
             const exteriorImages = Object.values(listing.images.exterior).filter(img => img);
@@ -194,8 +193,7 @@ const Marketplace = () => {
   const [listings, setListings] = useState([]);
   const [filteredListings, setFilteredListings] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  // Search and filter states
+
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     brand: '',
@@ -204,11 +202,9 @@ const Marketplace = () => {
     maxPrice: 50000000
   });
 
-  // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(6); // Show 6 listings per page
 
-  // Load listings on component mount
   useEffect(() => {
     const fetchListings = async () => {
       try {
@@ -233,14 +229,11 @@ const Marketplace = () => {
     fetchListings();
   }, []);
 
-  // Filter listings based on search and filters
   useEffect(() => {
     let filtered = listings;
 
-    // Filter out unlisted and sold listings - only show active listings
     filtered = filtered.filter(listing => listing.status === 'active');
 
-    // Search filter
     if (searchTerm) {
       filtered = filtered.filter(listing => 
         listing.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -250,18 +243,14 @@ const Marketplace = () => {
       );
     }
 
-    // Brand filter
     if (filters.brand) {
       filtered = filtered.filter(listing => listing.brand === filters.brand);
     }
 
-    // Year filter
     if (filters.year) {
       filtered = filtered.filter(listing => listing.year.toString() === filters.year);
     }
 
-
-    // Price filters
     if (filters.minPrice && filters.minPrice > 50000) {
       filtered = filtered.filter(listing => listing.askingPrice >= filters.minPrice);
     }
@@ -273,16 +262,13 @@ const Marketplace = () => {
     setCurrentPage(1); // Reset to first page when filters change
   }, [listings, searchTerm, filters]);
 
-  // Calculate pagination
   const totalPages = Math.ceil(filteredListings.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentListings = filteredListings.slice(startIndex, endIndex);
 
-  // Get unique values for filter options
   const brands = [...new Set(listings.map(listing => listing.brand))].sort();
-  
-  // Generate year range dynamically from 1980 to current year + 1 (for upcoming year)
+
   const currentYear = new Date().getFullYear();
   const startYear = 1980;
   const years = Array.from({ length: currentYear - startYear + 2 }, (_, i) => startYear + i).reverse();
@@ -305,7 +291,6 @@ const Marketplace = () => {
     setCurrentPage(1);
   };
 
-  // Pagination functions
   const goToPage = (page) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -513,14 +498,14 @@ const Marketplace = () => {
               {/* Page Numbers */}
               <div className="flex space-x-1">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
-                  // Show first page, last page, current page, and pages around current page
+
                   const shouldShow = 
                     page === 1 || 
                     page === totalPages || 
                     (page >= currentPage - 1 && page <= currentPage + 1);
                   
                   if (!shouldShow) {
-                    // Show ellipsis for gaps
+
                     if (page === currentPage - 2 || page === currentPage + 2) {
                       return (
                         <span key={page} className="px-3 py-2 text-gray-400">

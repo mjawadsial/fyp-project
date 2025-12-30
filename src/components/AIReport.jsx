@@ -4,15 +4,12 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
   const [activeTab, setActiveTab] = useState('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // Lock body scroll when modal is open
   useEffect(() => {
-    // Store original overflow style
+
     const originalOverflow = document.body.style.overflow;
-    
-    // Lock body scroll
+
     document.body.style.overflow = 'hidden';
-    
-    // Restore on cleanup
+
     return () => {
       document.body.style.overflow = originalOverflow;
     };
@@ -20,7 +17,6 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
 
   if (!aiReport) return null;
 
-  // Safety check for completely missing aiReport structure
   if (!aiReport || (typeof aiReport !== 'object')) {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -46,7 +42,6 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
     );
   }
 
-  // Safe access to nested properties with fallbacks
   const safeGet = (obj, path, defaultValue = null) => {
     try {
       return path.split('.').reduce((current, key) => {
@@ -58,7 +53,6 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
     }
   };
 
-  // Extract data with safe access
   const vehicleInfo = safeGet(aiReport, 'vehicleInfo', {});
   const conditionScore = safeGet(aiReport, 'conditionScore', {});
   const exteriorCondition = safeGet(aiReport, 'exteriorCondition', {});
@@ -105,7 +99,7 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
           return value[key];
         }
       }
-      // Fallback: first string value in object
+
       for (const val of Object.values(value)) {
         const extracted = extractDescription(val);
         if (extracted) return extracted;
@@ -189,7 +183,6 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
 
       Object.entries(analysisValue).forEach(([key, value], index) => addEntry(key, value, index));
 
-      // Fallback for non-enumerable properties (common with Mongoose docs)
       for (const key in analysisValue) {
         addEntry(key, analysisValue[key], entries.length);
       }
@@ -207,7 +200,7 @@ const AIReport = ({ aiReport, onClose, onUsePrice, isForListingCreation = false 
   const imageConsistencyCheck = safeGet(aiReport, 'imageConsistencyCheck', {});
   const summary = safeGet(aiReport, 'summary', 'No summary available');
   const generatedAt = safeGet(aiReport, 'generatedAt', new Date());
-  // Always show "UCM AI" to users instead of the actual model name
+
   const aiModel = 'UCM AI';
   const imageCount = safeGet(aiReport, 'imageCount', 0);
   const priceBreakdown = safeGet(aiReport, 'priceBreakdown', null);

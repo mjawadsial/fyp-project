@@ -1,11 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// Get auth token from localStorage
 const getAuthToken = () => {
   return localStorage.getItem('token');
 };
 
-// Get reviews for a listing
 export const getListingReviews = async (listingId, page = 1) => {
   try {
     const response = await fetch(`${API_URL}/reviews/listing/${listingId}?page=${page}`);
@@ -22,7 +20,6 @@ export const getListingReviews = async (listingId, page = 1) => {
   }
 };
 
-// Add a review
 export const addReview = async (listingId, rating, comment) => {
   try {
     const token = getAuthToken();
@@ -52,7 +49,6 @@ export const addReview = async (listingId, rating, comment) => {
   }
 };
 
-// Check if user can review
 export const canReviewListing = async (listingId) => {
   try {
     const token = getAuthToken();
@@ -79,7 +75,6 @@ export const canReviewListing = async (listingId) => {
   }
 };
 
-// Get user's reviews
 export const getUserReviews = async () => {
   try {
     const token = getAuthToken();
@@ -106,7 +101,6 @@ export const getUserReviews = async () => {
   }
 };
 
-// Delete a review
 export const deleteReview = async (reviewId) => {
   try {
     const token = getAuthToken();

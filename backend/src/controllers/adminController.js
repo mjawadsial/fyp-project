@@ -1,8 +1,5 @@
 const { Review, User, Listing, Report, Notification, Message } = require('../models');
 
-// @desc    Get all pending reviews
-// @route   GET /api/admin/reviews/pending
-// @access  Private/Admin
 const getPendingReviews = async (req, res) => {
   try {
     const { page = 1, limit = 20 } = req.query;
@@ -37,9 +34,6 @@ const getPendingReviews = async (req, res) => {
   }
 };
 
-// @desc    Approve a review
-// @route   PUT /api/admin/reviews/:reviewId/approve
-// @access  Private/Admin
 const approveReview = async (req, res) => {
   try {
     const { adminNote } = req.body;
@@ -56,10 +50,8 @@ const approveReview = async (req, res) => {
     if (adminNote) review.adminNote = adminNote;
     await review.save();
 
-    // Recalculate listing ratings
     await Review.calcAverageRating(review.listing);
 
-    // Create notification for the reviewer
     await Notification.create({
       user: review.user,
       type: 'review_approved',
@@ -71,7 +63,6 @@ const approveReview = async (req, res) => {
       }
     });
 
-    // Create notification for the seller
     const listing = await Listing.findById(review.listing);
     if (listing) {
       await Notification.create({
@@ -100,9 +91,6 @@ const approveReview = async (req, res) => {
   }
 };
 
-// @desc    Reject a review
-// @route   PUT /api/admin/reviews/:reviewId/reject
-// @access  Private/Admin
 const rejectReview = async (req, res) => {
   try {
     const { adminNote } = req.body;
@@ -119,7 +107,6 @@ const rejectReview = async (req, res) => {
     if (adminNote) review.adminNote = adminNote;
     await review.save();
 
-    // Create notification for the reviewer
     await Notification.create({
       user: review.user,
       type: 'review_rejected',
@@ -145,9 +132,6 @@ const rejectReview = async (req, res) => {
   }
 };
 
-// @desc    Get all users with pagination
-// @route   GET /api/admin/users
-// @access  Private/Admin
 const getAllUsers = async (req, res) => {
   try {
     const { page = 1, limit = 20, search } = req.query;
@@ -189,9 +173,6 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-// @desc    Get all listings (including draft/sold)
-// @route   GET /api/admin/listings
-// @access  Private/Admin
 const getAllListings = async (req, res) => {
   try {
     const { page = 1, limit = 20, status, search } = req.query;
@@ -233,9 +214,6 @@ const getAllListings = async (req, res) => {
   }
 };
 
-// @desc    Delete user (admin)
-// @route   DELETE /api/admin/users/:userId
-// @access  Private/Admin
 const deleteUser = async (req, res) => {
   try {
     const user = await User.findById(req.params.userId);
@@ -246,7 +224,6 @@ const deleteUser = async (req, res) => {
       });
     }
 
-    // Prevent deleting other admins
     if (user.role === 'admin' && user._id.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -254,13 +231,10 @@ const deleteUser = async (req, res) => {
       });
     }
 
-    // Delete user's listings
     await Listing.deleteMany({ seller: user._id });
 
-    // Delete user's reviews
     await Review.deleteMany({ user: user._id });
 
-    // Delete user
     await User.findByIdAndDelete(req.params.userId);
 
     res.json({
@@ -276,9 +250,6 @@ const deleteUser = async (req, res) => {
   }
 };
 
-// @desc    Delete listing (admin)
-// @route   DELETE /api/admin/listings/:listingId
-// @access  Private/Admin
 const deleteListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.listingId);
@@ -289,13 +260,10 @@ const deleteListing = async (req, res) => {
       });
     }
 
-    // Delete reviews for this listing
     await Review.deleteMany({ listing: listing._id });
 
-    // Delete listing
     await Listing.findByIdAndDelete(req.params.listingId);
 
-    // Update seller stats
     await User.findByIdAndUpdate(listing.seller, {
       $inc: { 'stats.activeListings': -1 }
     });
@@ -313,9 +281,6 @@ const deleteListing = async (req, res) => {
   }
 };
 
-// @desc    Get dashboard statistics
-// @route   GET /api/admin/stats
-// @access  Private/Admin
 const getStats = async (req, res) => {
   try {
     const totalUsers = await User.countDocuments();
@@ -353,9 +318,6 @@ const getStats = async (req, res) => {
   }
 };
 
-// @desc    Get all reports with pagination
-// @route   GET /api/admin/reports
-// @access  Private/Admin
 const getAllReports = async (req, res) => {
   try {
     const { page = 1, limit = 20, status } = req.query;
@@ -396,9 +358,6 @@ const getAllReports = async (req, res) => {
   }
 };
 
-// @desc    Update report status
-// @route   PUT /api/admin/reports/:reportId
-// @access  Private/Admin
 const updateReportStatus = async (req, res) => {
   try {
     const { status, adminNote } = req.body;
@@ -431,9 +390,6 @@ const updateReportStatus = async (req, res) => {
   }
 };
 
-// @desc    Update user tier and verification status
-// @route   PUT /api/admin/users/:userId
-// @access  Private/Admin
 const updateUser = async (req, res) => {
   try {
     const { subscriptionTier, isVerified, role } = req.body;
@@ -446,7 +402,6 @@ const updateUser = async (req, res) => {
       });
     }
 
-    // Prevent demoting other admins
     if (user.role === 'admin' && role !== 'admin' && user._id.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -456,25 +411,20 @@ const updateUser = async (req, res) => {
 
     const updateData = {};
     if (subscriptionTier) {
-      // Normalize 'pro' to 'premium'
       const normalizedTier = subscriptionTier === 'pro' ? 'premium' : subscriptionTier;
       const tierChanged = normalizedTier !== user.subscriptionTier;
       
       updateData.subscriptionTier = normalizedTier;
       
-      // When tier is set/changed, ALWAYS reset expiration to 30 days from now and reset counters
       const now = new Date();
       
       if (normalizedTier !== 'free') {
-        // For paid tiers: set expiration to 30 days from now
         const expirationDate = new Date(now);
-        expirationDate.setDate(expirationDate.getDate() + 30); // 30 days from now
+        expirationDate.setDate(expirationDate.getDate() + 30);
         updateData.subscriptionExpiresAt = expirationDate;
-        updateData.subscriptionTierChangedAt = now; // Always update tier change date
+        updateData.subscriptionTierChangedAt = now;
         
-        // Reset monthly counter for paid tiers (will be handled after update)
       } else {
-        // For free tier: clear expiration
         updateData.subscriptionExpiresAt = null;
         if (tierChanged) {
           updateData.subscriptionTierChangedAt = now;
@@ -490,13 +440,11 @@ const updateUser = async (req, res) => {
       { new: true, runValidators: true }
     ).select('-password');
 
-    // Reset counters when tier is set/changed (for paid tiers)
     if (subscriptionTier) {
       const normalizedTier = subscriptionTier === 'pro' ? 'premium' : subscriptionTier;
       const now = new Date();
       
       if (['basic', 'standard', 'premium', 'ultimate'].includes(normalizedTier)) {
-        // Always reset monthly counter when tier is set (even if same tier)
         updatedUser.aiReportUsage.monthlyCount = 0;
         updatedUser.aiReportUsage.lastMonthlyReset = now;
         await updatedUser.save();
@@ -504,7 +452,6 @@ const updateUser = async (req, res) => {
       }
     }
 
-    // Create notification for tier change
     if (subscriptionTier && subscriptionTier !== user.subscriptionTier) {
       await Notification.create({
         user: user._id,
@@ -528,9 +475,6 @@ const updateUser = async (req, res) => {
   }
 };
 
-// @desc    Send message to user
-// @route   POST /api/admin/messages
-// @access  Private/Admin
 const sendMessage = async (req, res) => {
   try {
     const { to, subject, content, priority = 'normal' } = req.body;
@@ -543,7 +487,6 @@ const sendMessage = async (req, res) => {
       priority
     });
 
-    // Create notification for the recipient
     await Notification.create({
       user: to,
       type: 'admin_message',
@@ -568,9 +511,6 @@ const sendMessage = async (req, res) => {
   }
 };
 
-// @desc    Get all notifications for admin
-// @route   GET /api/admin/notifications
-// @access  Private/Admin
 const getNotifications = async (req, res) => {
   try {
     const { page = 1, limit = 20, unreadOnly = false } = req.query;
@@ -614,9 +554,6 @@ const getNotifications = async (req, res) => {
   }
 };
 
-// @desc    Get user messages
-// @route   GET /api/admin/messages/:userId
-// @access  Private/Admin
 const getUserMessages = async (req, res) => {
   try {
     const { page = 1, limit = 20 } = req.query;
@@ -677,4 +614,3 @@ module.exports = {
   getNotifications,
   getUserMessages
 };
-

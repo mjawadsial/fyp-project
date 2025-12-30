@@ -17,7 +17,6 @@ const aiReportSchema = new mongoose.Schema({
     enum: ['pre-listing', 'post-listing'],
     required: true
   },
-  // AI Report data fields (moved from Listing model)
   vehicleInfo: {
     brand: String,
     model: String,
@@ -151,7 +150,6 @@ const aiReportSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Indexes for efficient queries
 aiReportSchema.index(
   { listing: 1 },
   {

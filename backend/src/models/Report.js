@@ -47,13 +47,10 @@ const reportSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Indexes
 reportSchema.index({ reportedUser: 1, reportedBy: 1 });
 reportSchema.index({ status: 1 });
 reportSchema.index({ createdAt: -1 });
 
-// Prevent duplicate reports from same user for same target
 reportSchema.index({ reportedUser: 1, reportedBy: 1 }, { unique: true });
 
 module.exports = mongoose.model('Report', reportSchema);
-

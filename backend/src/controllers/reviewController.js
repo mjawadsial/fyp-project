@@ -1,15 +1,11 @@
 const { Review, Listing, Inquiry, Notification } = require('../models');
 
-// @desc    Add review for a listing
-// @route   POST /api/reviews/:listingId
-// @access  Private
 const addReview = async (req, res) => {
   try {
     const { rating, comment } = req.body;
     const listingId = req.params.listingId;
     const userId = req.user._id;
 
-    // Check if listing exists
     const listing = await Listing.findById(listingId);
     if (!listing) {
       return res.status(404).json({
@@ -18,7 +14,6 @@ const addReview = async (req, res) => {
       });
     }
 
-    // Check if user has inquired about this listing
     const inquiry = await Inquiry.findOne({
       listing: listingId,
       user: userId
@@ -31,7 +26,6 @@ const addReview = async (req, res) => {
       });
     }
 
-    // Check if user is the seller
     if (listing.seller.toString() === userId.toString()) {
       return res.status(403).json({
         success: false,
@@ -39,7 +33,6 @@ const addReview = async (req, res) => {
       });
     }
 
-    // Check if user has already reviewed this listing
     const existingReview = await Review.findOne({
       listing: listingId,
       user: userId
@@ -52,7 +45,6 @@ const addReview = async (req, res) => {
       });
     }
 
-    // Create review
     const review = await Review.create({
       listing: listingId,
       user: userId,
@@ -61,7 +53,6 @@ const addReview = async (req, res) => {
       status: 'pending'
     });
 
-    // Create notification for the seller
     await Notification.create({
       user: listing.seller,
       type: 'review_received',
@@ -91,9 +82,6 @@ const addReview = async (req, res) => {
   }
 };
 
-// @desc    Get all approved reviews for a listing
-// @route   GET /api/reviews/listing/:listingId
-// @access  Public
 const getListingReviews = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
@@ -134,9 +122,6 @@ const getListingReviews = async (req, res) => {
   }
 };
 
-// @desc    Get user's own reviews
-// @route   GET /api/reviews/my-reviews
-// @access  Private
 const getUserReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ user: req.user._id })
@@ -156,9 +141,6 @@ const getUserReviews = async (req, res) => {
   }
 };
 
-// @desc    Delete user's own review
-// @route   DELETE /api/reviews/:reviewId
-// @access  Private
 const deleteReview = async (req, res) => {
   try {
     const review = await Review.findById(req.params.reviewId);
@@ -170,7 +152,6 @@ const deleteReview = async (req, res) => {
       });
     }
 
-    // Check if user owns the review
     if (review.user.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -181,7 +162,6 @@ const deleteReview = async (req, res) => {
     const listingId = review.listing;
     await review.remove();
 
-    // Recalculate ratings
     await Review.calcAverageRating(listingId);
 
     res.json({
@@ -197,9 +177,6 @@ const deleteReview = async (req, res) => {
   }
 };
 
-// @desc    Check if user can review a listing
-// @route   GET /api/reviews/can-review/:listingId
-// @access  Private
 const canReviewListing = async (req, res) => {
   try {
     const listingId = req.params.listingId;
@@ -213,7 +190,6 @@ const canReviewListing = async (req, res) => {
       });
     }
 
-    // Check if user is the seller
     if (listing.seller.toString() === userId.toString()) {
       return res.json({
         success: true,
@@ -221,7 +197,6 @@ const canReviewListing = async (req, res) => {
       });
     }
 
-    // Check if user has inquired
     const inquiry = await Inquiry.findOne({
       listing: listingId,
       user: userId
@@ -234,7 +209,6 @@ const canReviewListing = async (req, res) => {
       });
     }
 
-    // Check if already reviewed
     const existingReview = await Review.findOne({
       listing: listingId,
       user: userId
@@ -264,13 +238,10 @@ const canReviewListing = async (req, res) => {
   }
 };
 
-// @desc    Vote on a review
-// @route   POST /api/reviews/:reviewId/vote
-// @access  Private
 const voteOnReview = async (req, res) => {
   try {
     const { reviewId } = req.params;
-    const { voteType } = req.body; // 'upvote' or 'downvote'
+    const { voteType } = req.body;
     const userId = req.user._id;
 
     if (!['upvote', 'downvote'].includes(voteType)) {
@@ -288,20 +259,15 @@ const voteOnReview = async (req, res) => {
       });
     }
 
-    // Check if user already voted
     const existingVote = review.votes.find(vote => vote.user.toString() === userId.toString());
     
     if (existingVote) {
-      // User already voted, update or remove vote
       if (existingVote.voteType === voteType) {
-        // Same vote type, remove the vote
         review.votes = review.votes.filter(vote => vote.user.toString() !== userId.toString());
       } else {
-        // Different vote type, update the vote
         existingVote.voteType = voteType;
       }
     } else {
-      // New vote
       review.votes.push({
         user: userId,
         voteType: voteType
@@ -310,7 +276,6 @@ const voteOnReview = async (req, res) => {
 
     await review.save();
 
-    // Calculate upvotes and downvotes
     const upvotes = review.votes.filter(vote => vote.voteType === 'upvote').length;
     const downvotes = review.votes.filter(vote => vote.voteType === 'downvote').length;
     const userVote = review.votes.find(vote => vote.user.toString() === userId.toString())?.voteType || null;
@@ -341,4 +306,3 @@ module.exports = {
   canReviewListing,
   voteOnReview
 };
-

@@ -1,15 +1,11 @@
 const { Report, User } = require('../models');
 
-// @desc    Report a user
-// @route   POST /api/reports/user/:userId
-// @access  Private
 const reportUser = async (req, res) => {
   try {
     const { reason, description } = req.body;
     const reportedUserId = req.params.userId;
     const reporterId = req.user._id;
 
-    // Check if user exists
     const reportedUser = await User.findById(reportedUserId);
     if (!reportedUser) {
       return res.status(404).json({
@@ -18,7 +14,6 @@ const reportUser = async (req, res) => {
       });
     }
 
-    // Prevent self-reporting
     if (reportedUserId === reporterId.toString()) {
       return res.status(400).json({
         success: false,
@@ -26,7 +21,6 @@ const reportUser = async (req, res) => {
       });
     }
 
-    // Check if already reported
     const existingReport = await Report.findOne({
       reportedUser: reportedUserId,
       reportedBy: reporterId
@@ -39,7 +33,6 @@ const reportUser = async (req, res) => {
       });
     }
 
-    // Create report
     const report = await Report.create({
       reportedUser: reportedUserId,
       reportedBy: reporterId,
@@ -65,9 +58,6 @@ const reportUser = async (req, res) => {
   }
 };
 
-// @desc    Get all reports (admin)
-// @route   GET /api/admin/reports
-// @access  Private/Admin
 const getAllReports = async (req, res) => {
   try {
     const { page = 1, limit = 20, status } = req.query;
@@ -108,9 +98,6 @@ const getAllReports = async (req, res) => {
   }
 };
 
-// @desc    Update report status
-// @route   PUT /api/admin/reports/:reportId
-// @access  Private/Admin
 const updateReportStatus = async (req, res) => {
   try {
     const { status, adminNote } = req.body;
@@ -152,4 +139,3 @@ module.exports = {
   getAllReports,
   updateReportStatus
 };
-

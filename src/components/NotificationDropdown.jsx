@@ -12,7 +12,6 @@ const NotificationDropdown = () => {
     fetchNotifications();
   }, []);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -184,7 +183,7 @@ const NotificationDropdown = () => {
                 <button
                   onClick={() => {
                     setIsOpen(false);
-                    // Navigate to full notifications page
+
                     window.location.href = '/notifications';
                   }}
                   className="w-full text-sm text-[#A8FF5A] hover:text-[#C6FF7F] font-medium transition-colors"

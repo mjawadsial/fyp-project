@@ -3,7 +3,6 @@ const router = express.Router();
 
 const priceScrapingService = require('../services/priceScrapingService');
 
-// POST /api/pricing/suggest
 router.post('/suggest', async (req, res) => {
 	try {
 		const { query } = req.body || {};
@@ -11,7 +10,6 @@ router.post('/suggest', async (req, res) => {
 			return res.status(400).json({ success: false, message: 'Provide a vehicle query, e.g., "Honda Civic 2019"' });
 		}
 
-		// Non-destructive parsing: keep raw query intact for search
 		const parts = query.trim().split(/\s+/);
 		const yearIndex = parts.findIndex(p => /^\d{4}$/.test(p));
 		const year = yearIndex >= 0 ? parseInt(parts[yearIndex], 10) : null;
@@ -25,7 +23,7 @@ router.post('/suggest', async (req, res) => {
 			mileage: 50000,
 			fuelType: 'Gasoline',
 			transmission: 'Automatic',
-			searchQuery: query.trim() // preserve exact user query
+			searchQuery: query.trim()
 		};
 
 		const result = await priceScrapingService.scrapeCarPrices(carData);
@@ -37,5 +35,3 @@ router.post('/suggest', async (req, res) => {
 });
 
 module.exports = router;
-
-

@@ -10,8 +10,7 @@ const EditListing = () => {
   const [saving, setSaving] = useState(false);
   const [listing, setListing] = useState(null);
   const [error, setError] = useState('');
-  
-  // Only editable fields
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -40,8 +39,7 @@ const EditListing = () => {
         if (response.ok) {
           const data = await response.json();
           const listingData = data.data.listing;
-          
-          // Check if user owns this listing
+
           if (listingData.seller._id !== user._id) {
             alert('You are not authorized to edit this listing');
             navigate('/profile');
@@ -75,7 +73,6 @@ const EditListing = () => {
       }
     };
 
-    // Wait for AuthContext to finish loading
     if (authLoading) {
       return; // Exit early, this useEffect will run again when authLoading is false
     }
@@ -110,7 +107,6 @@ const EditListing = () => {
     setError('');
     setSaving(true);
 
-    // Basic validation
     if (!formData.title || !formData.description || !formData.askingPrice || !formData.location.city) {
       setError('Please fill in all required fields');
       setSaving(false);

@@ -12,7 +12,6 @@ const { auth } = require('../middleware/auth');
 const { body } = require('express-validator');
 const { handleValidationErrors } = require('../middleware/validation');
 
-// Validation rules
 const reviewValidation = [
   body('rating')
     .isFloat({ min: 0.5, max: 5 })
@@ -32,17 +31,13 @@ const reviewValidation = [
   handleValidationErrors
 ];
 
-// Public routes
 router.get('/listing/:listingId', getListingReviews);
 
-// Protected routes
 router.post('/:listingId', auth, reviewValidation, addReview);
 router.get('/my-reviews', auth, getUserReviews);
 router.get('/can-review/:listingId', auth, canReviewListing);
 router.delete('/:reviewId', auth, deleteReview);
 
-// Vote on review
 router.post('/:reviewId/vote', auth, voteOnReview);
 
 module.exports = router;
-
