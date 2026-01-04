@@ -14,7 +14,8 @@ const {
   updateUser,
   sendMessage,
   getNotifications,
-  getUserMessages
+  getUserMessages,
+  syncStats
 } = require('../controllers/adminController');
 const { auth } = require('../middleware/auth');
 const { adminOnly } = require('../middleware/adminAuth');
@@ -23,6 +24,8 @@ router.use(auth);
 router.use(adminOnly);
 
 router.get('/stats', getStats);
+
+router.post('/sync-stats', syncStats);
 
 router.get('/reviews/pending', getPendingReviews);
 router.put('/reviews/:reviewId/approve', approveReview);

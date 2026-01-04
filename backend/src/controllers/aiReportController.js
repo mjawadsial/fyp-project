@@ -34,11 +34,6 @@ const generateReport = async (req, res) => {
 
     const { correctedData, corrections } = typoCorrectionService.correctTypos(carData);
     
-    console.log('Generating AI report for:', correctedData.brand, correctedData.model, correctedData.year);
-    if (corrections.length > 0) {
-      console.log('Typos corrected:', corrections);
-    }
-    
     const aiReportData = await aiReportService.generateVehicleReport(correctedData, images, obdData);
     
     await aiReportUsageService.incrementUsage(req.user._id);
@@ -46,9 +41,7 @@ const generateReport = async (req, res) => {
     let aiReport = null;
     let reportId = null;
 
-    console.log('Report generation type:', generationType, 'Listing ID:', listingId);
     if (listingId && generationType === 'post-listing') {
-      console.log('Saving report to database (post-listing)');
       const reportPayload = {
         listing: listingId,
         generatedBy: req.user._id,
@@ -82,11 +75,14 @@ const generateReport = async (req, res) => {
       });
 
       reportId = aiReport._id;
-    } else {
-      console.log('NOT saving report to database (pre-listing) - will be saved when listing is created');
     }
 
-    console.log('Returning report data, reportId:', reportId);
+    res.set({
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+      'Surrogate-Control': 'no-store'
+    });
     res.json({
       success: true,
       message: 'AI report generated successfully',

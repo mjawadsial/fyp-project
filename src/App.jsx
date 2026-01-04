@@ -18,7 +18,6 @@ import AdminDashboard from './pages/AdminDashboard';
 import NotificationsPage from './pages/NotificationsPage';
 import Pricing from './pages/Pricing';
 import AboutUs from './pages/AboutUs';
-import DiagnosticPanel from './components/DiagnosticPanel';
 
 function App() {
   return (
@@ -85,7 +84,6 @@ function App() {
             </main>
             <Footer />
           </div>
-          <DiagnosticPanel />
         </Router>
       </AuthProvider>
     </ErrorBoundary>

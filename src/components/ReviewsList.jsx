@@ -94,9 +94,12 @@ const ReviewsList = ({
 
       {/* Average Rating Display */}
       {averageRating > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <div className="rounded-lg p-6" style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--border)'
+        }}>
           <div className="flex items-center gap-6">
-            <div className="text-5xl font-bold text-gray-900 dark:text-white">
+            <div className="text-5xl font-bold" style={{ color: 'var(--text)' }}>
               {averageRating.toFixed(1)}
             </div>
             <div className="flex-1">
@@ -111,7 +114,7 @@ const ReviewsList = ({
                   {getRatingText(averageRating)}
                 </span>
               </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm" style={{ color: 'var(--subtext)' }}>
                 Based on {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
               </p>
             </div>
@@ -127,7 +130,11 @@ const ReviewsList = ({
           reviews.map((review) => (
             <div 
               key={review._id} 
-              className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6"
+              className="rounded-lg p-6"
+              style={{
+                background: 'var(--surface)',
+                border: '1px solid var(--border)'
+              }}
             >
               <div className="flex items-start gap-4">
                 {/* User Avatar */}
@@ -139,8 +146,10 @@ const ReviewsList = ({
                       className="w-12 h-12 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-12 h-12 bg-gradient-green rounded-full flex items-center justify-center">
-                      <i className="fas fa-user text-gray-900 text-lg"></i>
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{
+                      background: 'var(--accent-glow)'
+                    }}>
+                      <i className="fas fa-user text-lg" style={{ color: 'var(--accent)' }}></i>
                     </div>
                   )}
                 </div>
@@ -148,7 +157,7 @@ const ReviewsList = ({
                 {/* Review Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-2">
-                    <h4 className="font-semibold text-gray-900 dark:text-white">
+                    <h4 className="font-semibold" style={{ color: 'var(--text)' }}>
                       {review.user?.name || 'Anonymous'}
                     </h4>
                     <div className="flex items-center gap-2">
@@ -164,11 +173,11 @@ const ReviewsList = ({
                     </div>
                   </div>
 
-                  <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-3">
+                  <p className="text-sm leading-relaxed mb-3" style={{ color: 'var(--text)' }}>
                     {review.comment}
                   </p>
 
-                  <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-500">
+                  <div className="flex items-center justify-between text-xs" style={{ color: 'var(--subtext)' }}>
                     <div className="flex items-center gap-4">
                       <span>
                         {formatDate(review.createdAt)}
@@ -202,13 +211,16 @@ const ReviewsList = ({
           ))
         ) : (
           <div className="text-center py-12">
-            <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i className="fas fa-comment-slash text-gray-400 dark:text-gray-600 text-2xl"></i>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{
+              background: 'var(--bg)',
+              border: '1px solid var(--border)'
+            }}>
+              <i className="fas fa-comment-slash text-2xl" style={{ color: 'var(--subtext)' }}></i>
             </div>
-            <h3 className="text-lg font-semibold text-gray-600 dark:text-gray-400 mb-2">
+            <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text)' }}>
               No Reviews Yet
             </h3>
-            <p className="text-gray-500 dark:text-gray-500">
+            <p style={{ color: 'var(--subtext)' }}>
               Be the first to share your experience with this seller!
             </p>
           </div>

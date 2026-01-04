@@ -1,4 +1,5 @@
 const { Review, User, Listing, Report, Notification, Message } = require('../models');
+const { syncUserStats } = require('../utils/syncUserStats');
 
 const getPendingReviews = async (req, res) => {
   try {
@@ -448,7 +449,6 @@ const updateUser = async (req, res) => {
         updatedUser.aiReportUsage.monthlyCount = 0;
         updatedUser.aiReportUsage.lastMonthlyReset = now;
         await updatedUser.save();
-        console.log(`Reset counters for ${normalizedTier} tier user. Expiration set to:`, updatedUser.subscriptionExpiresAt);
       }
     }
 
@@ -598,6 +598,26 @@ const getUserMessages = async (req, res) => {
   }
 };
 
+const syncStats = async (req, res) => {
+  try {
+    const { userId } = req.body;
+    
+    const result = await syncUserStats(userId || null);
+    
+    res.json({
+      success: true,
+      message: `Successfully synced stats for ${result.usersUpdated} user(s)`,
+      data: result
+    });
+  } catch (error) {
+    console.error('Sync stats error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while syncing user stats'
+    });
+  }
+};
+
 module.exports = {
   getPendingReviews,
   approveReview,
@@ -612,5 +632,6 @@ module.exports = {
   updateUser,
   sendMessage,
   getNotifications,
-  getUserMessages
+  getUserMessages,
+  syncStats
 };

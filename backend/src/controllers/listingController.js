@@ -182,18 +182,11 @@ const getListing = async (req, res) => {
 
 const createListing = async (req, res) => {
   try {
-    console.log('Request body:', req.body);
-    console.log('Request files:', req.files);
-
     const { correctedData, corrections } = typoCorrectionService.correctTypos({
       brand: req.body.brand,
       model: req.body.model,
       color: req.body.color
     });
-    
-    if (corrections.length > 0) {
-      console.log('Typos corrected during listing creation:', corrections);
-    }
 
     let location = {};
     if (req.body.location) {
@@ -271,15 +264,12 @@ const createListing = async (req, res) => {
         aiReportId = savedReport._id;
         listingData.aiReportId = aiReportId;
         listingData.hasAIReport = true;
-        console.log('Pre-listing AI report saved:', aiReportId);
       } catch (error) {
         console.error('Error saving pre-listing AI report:', error);
       }
     }
 
-    console.log('Creating listing with data:', JSON.stringify(listingData, null, 2));
     const listing = await Listing.create(listingData);
-    console.log('Listing created successfully:', listing._id);
 
     if (aiReportId) {
       try {
@@ -288,7 +278,6 @@ const createListing = async (req, res) => {
           listing: listing._id,
           generationType: 'post-listing'
         });
-        console.log('AI report linked to listing:', aiReportId);
       } catch (error) {
         console.error('Error linking AI report to listing:', error);
       }
@@ -305,7 +294,6 @@ const createListing = async (req, res) => {
           'stats.activeListings': 1
         }
       });
-      console.log('User stats updated successfully');
     } catch (userUpdateError) {
       console.error('Error updating user stats:', userUpdateError);
     }
@@ -782,7 +770,6 @@ const generateAIReport = async (req, res) => {
       location: listing.location
     };
 
-    console.log('Generating AI report for listing:', id);
     const aiReport = await aiReportService.generateVehicleReport(carData, listing.images);
 
     await aiReportUsageService.incrementUsage(req.user._id);
@@ -849,11 +836,6 @@ const generateAIPreReport = async (req, res) => {
     }
 
     const { correctedData, corrections } = typoCorrectionService.correctTypos(carData);
-    
-    console.log('Generating pre-listing AI report for:', correctedData.brand, correctedData.model, correctedData.year);
-    if (corrections.length > 0) {
-      console.log('Typos corrected:', corrections);
-    }
     
     const aiReport = await aiReportService.generateVehicleReport(correctedData, images, obdData);
     

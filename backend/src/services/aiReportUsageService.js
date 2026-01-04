@@ -40,22 +40,22 @@ class AIReportUsageService {
       await this.resetCountersIfNeeded(user);
       switch (user.subscriptionTier) {
         case 'free':
-          if (user.aiReportUsage.lifetimeCount >= 3) {
+          if (user.aiReportUsage.lifetimeCount >= 1) {
             return {
               canGenerate: false,
-              reason: 'Lifetime limit reached (3 reports total)',
+              reason: 'Lifetime limit reached (1 report total)',
               resetDate: null,
               tier: 'free',
-              limit: 3,
+              limit: 1,
               used: user.aiReportUsage.lifetimeCount
             };
           }
           return {
             canGenerate: true,
             tier: 'free',
-            limit: 3,
+            limit: 1,
             used: user.aiReportUsage.lifetimeCount,
-            remaining: 3 - user.aiReportUsage.lifetimeCount
+            remaining: 1 - user.aiReportUsage.lifetimeCount
           };
         case 'basic':
           if (!isSubscriptionActive) {
@@ -64,29 +64,29 @@ class AIReportUsageService {
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'basic',
-              limit: 10
+              limit: 8
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 10) {
+          if (user.aiReportUsage.monthlyCount >= 8) {
             const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
             if (!user.subscriptionExpiresAt) {
               nextReset.setDate(nextReset.getDate() + 30);
             }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (10 reports per month)',
+              reason: 'Monthly limit reached (8 reports per month)',
               resetDate: nextReset,
               tier: 'basic',
-              limit: 10,
+              limit: 8,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'basic',
-            limit: 10,
+            limit: 8,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 10 - user.aiReportUsage.monthlyCount
+            remaining: 8 - user.aiReportUsage.monthlyCount
           };
         case 'standard':
           if (!isSubscriptionActive) {
@@ -95,29 +95,29 @@ class AIReportUsageService {
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'standard',
-              limit: 25
+              limit: 20
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 25) {
+          if (user.aiReportUsage.monthlyCount >= 20) {
             const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
             if (!user.subscriptionExpiresAt) {
               nextReset.setDate(nextReset.getDate() + 30);
             }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (25 reports per month)',
+              reason: 'Monthly limit reached (20 reports per month)',
               resetDate: nextReset,
               tier: 'standard',
-              limit: 25,
+              limit: 20,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'standard',
-            limit: 25,
+            limit: 20,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 25 - user.aiReportUsage.monthlyCount
+            remaining: 20 - user.aiReportUsage.monthlyCount
           };
         case 'premium':
         case 'pro':
@@ -127,29 +127,29 @@ class AIReportUsageService {
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'premium',
-              limit: 70
+              limit: 50
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 70) {
+          if (user.aiReportUsage.monthlyCount >= 50) {
             const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
             if (!user.subscriptionExpiresAt) {
               nextReset.setDate(nextReset.getDate() + 30);
             }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (70 reports per month)',
+              reason: 'Monthly limit reached (50 reports per month)',
               resetDate: nextReset,
               tier: 'premium',
-              limit: 70,
+              limit: 50,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'premium',
-            limit: 70,
+            limit: 50,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 70 - user.aiReportUsage.monthlyCount
+            remaining: 50 - user.aiReportUsage.monthlyCount
           };
         case 'ultimate':
           if (!isSubscriptionActive) {
@@ -158,29 +158,29 @@ class AIReportUsageService {
               reason: 'Subscription expired. Please renew to continue generating reports.',
               resetDate: null,
               tier: 'ultimate',
-              limit: 150
+              limit: 100
             };
           }
-          if (user.aiReportUsage.monthlyCount >= 150) {
+          if (user.aiReportUsage.monthlyCount >= 100) {
             const nextReset = user.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : new Date(user.aiReportUsage.lastMonthlyReset);
             if (!user.subscriptionExpiresAt) {
               nextReset.setDate(nextReset.getDate() + 30);
             }
             return {
               canGenerate: false,
-              reason: 'Monthly limit reached (150 reports per month)',
+              reason: 'Monthly limit reached (100 reports per month)',
               resetDate: nextReset,
               tier: 'ultimate',
-              limit: 150,
+              limit: 100,
               used: user.aiReportUsage.monthlyCount
             };
           }
           return {
             canGenerate: true,
             tier: 'ultimate',
-            limit: 150,
+            limit: 100,
             used: user.aiReportUsage.monthlyCount,
-            remaining: 150 - user.aiReportUsage.monthlyCount
+            remaining: 100 - user.aiReportUsage.monthlyCount
           };
         default:
           return {
@@ -340,34 +340,34 @@ class AIReportUsageService {
     switch (tier) {
       case 'free':
         return {
-          lifetime: 3,
+          lifetime: 1,
           monthly: null,
-          description: '3 AI reports lifetime'
+          description: '1 AI report lifetime'
         };
       case 'basic':
         return {
           lifetime: null,
-          monthly: 10,
-          description: '10 AI reports per month'
+          monthly: 8,
+          description: '8 AI reports per month'
         };
       case 'standard':
         return {
           lifetime: null,
-          monthly: 25,
-          description: '25 AI reports per month'
+          monthly: 20,
+          description: '20 AI reports per month'
         };
       case 'premium':
       case 'pro':
         return {
           lifetime: null,
-          monthly: 70,
-          description: '70 AI reports per month'
+          monthly: 50,
+          description: '50 AI reports per month'
         };
       case 'ultimate':
         return {
           lifetime: null,
-          monthly: 150,
-          description: '150 AI reports per month'
+          monthly: 100,
+          description: '100 AI reports per month'
         };
       default:
         return {

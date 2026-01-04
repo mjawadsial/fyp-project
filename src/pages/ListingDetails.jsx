@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { formatPrice, formatPriceLac } from '../utils/currency';
 import { getPriceLabel, getConfidenceLabel, getPriceDifferenceText } from '../utils/priceAnalysis';
@@ -12,6 +12,7 @@ import aiReportService from '../services/aiReportService';
 
 const ListingDetails = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1049,7 +1050,21 @@ const ListingDetails = () => {
               <i className="fas fa-robot text-4xl mb-4" style={{color: 'var(--subtext)'}}></i>
               <h4 className="text-lg font-semibold mb-2" style={{color: 'var(--text)'}}>AI Analysis Not Available</h4>
               <p className="mb-4" style={{color: 'var(--subtext)'}}>
-                No AI analysis has been performed on this listing yet.
+                {!isAuthenticated ? (
+                  <>
+                    To view AI Analysis, please{' '}
+                    <button
+                      onClick={() => navigate('/login')}
+                      className="font-semibold hover:underline"
+                      style={{color: 'var(--accent)'}}
+                    >
+                      login
+                    </button>
+                    .
+                  </>
+                ) : (
+                  'No AI analysis has been performed on this listing yet.'
+                )}
               </p>
               {isAuthenticated && user && listing.seller && (listing.seller._id === user.id || listing.seller.id === user.id) && (
                 <button

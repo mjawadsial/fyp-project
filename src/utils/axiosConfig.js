@@ -11,6 +11,11 @@ axiosInstance.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    // Add cache-busting to prevent 304 responses for POST requests
+    if (config.method === 'post' || config.method === 'put' || config.method === 'patch') {
+      config.headers['Cache-Control'] = 'no-cache';
+      config.headers['Pragma'] = 'no-cache';
+    }
     return config;
   },
   (error) => {
@@ -20,9 +25,19 @@ axiosInstance.interceptors.request.use(
 
 axiosInstance.interceptors.response.use(
   (response) => {
+    // Handle 304 Not Modified by treating it as a successful response
+    if (response.status === 304) {
+      console.warn('Received 304 Not Modified - treating as cache issue');
+      return response;
+    }
     return response;
   },
   (error) => {
+    // Handle 304 in error responses (some browsers treat it as error)
+    if (error.response?.status === 304) {
+      console.warn('Received 304 Not Modified in error handler - returning cached response');
+      return Promise.resolve(error.response);
+    }
 
     if (error.response?.status === 429) {
       console.warn('Rate limit exceeded. Please wait before making more requests.');

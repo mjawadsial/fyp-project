@@ -1332,16 +1332,26 @@ const Profile = () => {
                       <i className="fas fa-award text-yellow-400 mr-2"></i>
                       Reviews & Ratings
                     </h2>
-                    <p className="text-white mt-1">Customer feedback and ratings</p>
+                    <p style={{ color: 'var(--subtext)' }} className="mt-1">Customer feedback and ratings</p>
                   </div>
                   <div className="flex items-center gap-6">
-                    <div className="text-center bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-xl p-4 border border-gray-600/30">
-                      <div className="text-3xl font-bold text-white">{user.stats?.averageRating || user.rating || 0}</div>
-                      <div className="text-sm text-white">Average Rating</div>
+                    <div className="text-center rounded-xl p-4" style={{ 
+                      background: 'var(--surface)', 
+                      border: '1px solid var(--border)'
+                    }}>
+                      <div className="text-3xl font-bold" style={{ color: 'var(--accent)' }}>
+                        {(user.stats?.averageRating || user.rating || 0).toFixed(1)}
+                      </div>
+                      <div className="text-sm" style={{ color: 'var(--subtext)' }}>Average Rating</div>
                     </div>
-                    <div className="text-center bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-xl p-4 border border-gray-600/30">
-                      <div className="text-3xl font-bold text-white">{user.stats?.totalReviews || user.totalReviews || 0}</div>
-                      <div className="text-sm text-white">Total Reviews</div>
+                    <div className="text-center rounded-xl p-4" style={{ 
+                      background: 'var(--surface)', 
+                      border: '1px solid var(--border)'
+                    }}>
+                      <div className="text-3xl font-bold" style={{ color: 'var(--accent)' }}>
+                        {user.stats?.totalReviews || user.totalReviews || 0}
+                      </div>
+                      <div className="text-sm" style={{ color: 'var(--subtext)' }}>Total Reviews</div>
                     </div>
                   </div>
                 </div>

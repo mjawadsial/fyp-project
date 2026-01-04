@@ -12,6 +12,7 @@ const userRoutes = require('./users');
 const notificationRoutes = require('./notifications');
 const messageRoutes = require('./messages');
 const pricingRoutes = require('./pricing');
+const uploadRoutes = require('./upload');
 
 router.get('/health', (req, res) => {
   res.json({
@@ -33,5 +34,6 @@ router.use('/users', userRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/messages', messageRoutes);
 router.use('/pricing', pricingRoutes);
+router.use('/upload', uploadRoutes);
 
 module.exports = router;

@@ -135,8 +135,26 @@ const AdminDashboard = () => {
         u._id === userId ? { ...u, role: 'admin' } : u
       ));
     } catch (error) {
-      console.error('Error promoting to admin:', error);
+      console.error('Error promoting user:', error);
       setError('Failed to promote user to admin');
+    }
+  };
+
+  const handleSyncUserStats = async (userId = null) => {
+    try {
+      setLoading(true);
+      const response = await adminService.syncUserStats(userId);
+      
+      // Refresh users list after sync
+      const usersResponse = await adminService.getUsers();
+      setUsers(usersResponse.data.users);
+      
+      alert(response.message || 'User stats synced successfully!');
+    } catch (error) {
+      console.error('Error syncing user stats:', error);
+      setError('Failed to sync user stats');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -510,7 +528,20 @@ const AdminDashboard = () => {
               <div className="space-y-6">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-2xl font-bold text-white">User Management</h2>
-                  <span className="text-gray-300">{users.length} users</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-gray-300">{users.length} users</span>
+                    <button
+                      onClick={() => handleSyncUserStats()}
+                      disabled={loading}
+                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      title="Sync all users' stats with actual listing data"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+                      </svg>
+                      {loading ? 'Syncing...' : 'Sync All Stats'}
+                    </button>
+                  </div>
                 </div>
 
                 {users.length > 0 ? (
@@ -608,6 +639,16 @@ const AdminDashboard = () => {
                                 Make Admin
                               </button>
                             )}
+                            <button
+                              onClick={() => handleSyncUserStats(user._id)}
+                              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors text-sm flex items-center gap-2"
+                              title="Sync user stats with actual listing data"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+                              </svg>
+                              Sync Stats
+                            </button>
                             <button
                               onClick={() => handleSendMessage(user._id)}
                               className="px-4 py-2 bg-[#A8FF5A] hover:bg-[#C6FF7F] text-black rounded-lg font-medium transition-colors text-sm"

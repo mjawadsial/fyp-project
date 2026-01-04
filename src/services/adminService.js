@@ -236,5 +236,22 @@ export const adminService = {
     }
     
     return response.json();
+  },
+
+  async syncUserStats(userId = null) {
+    const response = await fetch(`${API_BASE_URL}/admin/sync-stats`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ userId })
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to sync user stats');
+    }
+    
+    return response.json();
   }
 };

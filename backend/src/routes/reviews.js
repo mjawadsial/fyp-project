@@ -4,6 +4,7 @@ const {
   addReview,
   getListingReviews,
   getUserReviews,
+  updateReview,
   deleteReview,
   canReviewListing,
   voteOnReview
@@ -36,6 +37,7 @@ router.get('/listing/:listingId', getListingReviews);
 router.post('/:listingId', auth, reviewValidation, addReview);
 router.get('/my-reviews', auth, getUserReviews);
 router.get('/can-review/:listingId', auth, canReviewListing);
+router.put('/:reviewId', auth, reviewValidation, updateReview);
 router.delete('/:reviewId', auth, deleteReview);
 
 router.post('/:reviewId/vote', auth, voteOnReview);

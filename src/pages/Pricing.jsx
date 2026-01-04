@@ -13,7 +13,7 @@ const Pricing = () => {
         'Basic search filters',
         'View AI price estimates',
         'Contact sellers',
-        '3 AI reports lifetime'
+        '1 AI report (lifetime)'
       ],
       limitations: [
         'Limited AI report details',
@@ -31,7 +31,7 @@ const Pricing = () => {
       description: 'Great for occasional users',
       features: [
         'Everything in Free',
-        '10 AI reports per month',
+        '8 AI reports per month',
         'Full AI condition reports',
         'Detailed damage analysis',
         'OBD-II data insights'
@@ -49,7 +49,7 @@ const Pricing = () => {
       description: 'Ideal for regular car buyers',
       features: [
         'Everything in Basic',
-        '25 AI reports per month',
+        '20 AI reports per month',
         'Priority support',
         'Advanced search filters',
         'Detailed analytics'
@@ -67,7 +67,7 @@ const Pricing = () => {
       description: 'For car dealers and professionals',
       features: [
         'Everything in Standard',
-        '70 AI reports per month',
+        '50 AI reports per month',
         'Bulk listing management',
         'Advanced analytics dashboard',
         'Export reports to PDF'
@@ -85,7 +85,7 @@ const Pricing = () => {
       description: 'Maximum capacity for power users',
       features: [
         'Everything in Premium',
-        '150 AI reports per month',
+        '100 AI reports per month',
         'White-label options',
         'API access',
         'Dedicated support'
@@ -335,7 +335,7 @@ const Pricing = () => {
                 How are AI reports counted?
               </h3>
               <p style={{ color: 'var(--subtext)' }}>
-                Each AI report generation counts as one report. Free tier includes 5 lifetime reports. Paid tiers include monthly report allocations that reset each month.
+                Each AI report generation counts as one report. Free tier includes 1 lifetime report. Paid tiers include monthly report allocations that reset each month.
               </p>
             </div>
 

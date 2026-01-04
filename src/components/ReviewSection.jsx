@@ -13,6 +13,7 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [showReviewForm, setShowReviewForm] = useState(false);
+  const [editingReview, setEditingReview] = useState(null);
 
   useEffect(() => {
     fetchReviews();
@@ -63,14 +64,19 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
 
     setSubmitting(true);
     try {
-      const response = await fetch('http://localhost:5000/api/reviews', {
-        method: 'POST',
+      const url = editingReview 
+        ? `http://localhost:5000/api/reviews/${editingReview._id}`
+        : `http://localhost:5000/api/reviews/${listingId}`;
+      
+      const method = editingReview ? 'PUT' : 'POST';
+
+      const response = await fetch(url, {
+        method,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
-          listing: listingId,
           rating,
           comment: comment.trim()
         })
@@ -78,21 +84,22 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
 
       if (response.ok) {
         const data = await response.json();
-        setReviews(prev => [data.data.review, ...prev]);
-        setTotalReviews(prev => prev + 1);
-        setAverageRating(prev => ((prev * (totalReviews || 0) + rating) / ((totalReviews || 0) + 1)));
         setRating(0);
         setComment('');
         setShowReviewForm(false);
+        setEditingReview(null);
+        await fetchReviews(); // Refresh reviews list
         if (onReviewSubmit) onReviewSubmit();
-        alert('Review submitted successfully! It will be visible after admin approval.');
+        alert(editingReview 
+          ? 'Review Updated! Awaiting Admin Approval!'
+          : 'Review Submitted! Awaiting Admin Approval!');
       } else {
         const errorData = await response.json();
-        alert(errorData.message || 'Failed to submit review');
+        alert(errorData.message || `Failed to ${editingReview ? 'update' : 'submit'} review`);
       }
     } catch (error) {
-      console.error('Error submitting review:', error);
-      alert('An error occurred while submitting the review');
+      console.error(`Error ${editingReview ? 'updating' : 'submitting'} review:`, error);
+      alert(`Failed to ${editingReview ? 'update' : 'submit'} review. Please try again.`);
     } finally {
       setSubmitting(false);
     }
@@ -129,6 +136,46 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
       console.error('Error voting on review:', error);
       alert('An error occurred while voting');
     }
+  };
+
+  const handleEditReview = (review) => {
+    setEditingReview(review);
+    setRating(review.rating);
+    setComment(review.comment);
+    setShowReviewForm(true);
+  };
+
+  const handleDeleteReview = async (reviewId) => {
+    if (!confirm('Are you sure you want to delete this review?')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:5000/api/reviews/${reviewId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+
+      if (response.ok) {
+        await fetchReviews();
+        alert('Review deleted successfully');
+      } else {
+        const errorData = await response.json();
+        alert(errorData.message || 'Failed to delete review');
+      }
+    } catch (error) {
+      console.error('Error deleting review:', error);
+      alert('Failed to delete review');
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingReview(null);
+    setRating(0);
+    setComment('');
+    setShowReviewForm(false);
   };
 
   const getRatingText = (rating) => {
@@ -214,6 +261,18 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
 
         {showReviewForm && (
           <form onSubmit={handleSubmitReview} className="space-y-4">
+            {editingReview && (
+              <div className="p-3 rounded-lg mb-4" style={{
+                background: 'var(--accent-glow)',
+                border: '1px solid var(--accent)'
+              }}>
+                <p className="text-sm font-medium" style={{color: 'var(--accent)'}}>
+                  <i className="fas fa-edit mr-2"></i>
+                  Editing your review
+                </p>
+              </div>
+            )}
+            
             <div>
               <label className="block text-sm font-medium mb-2" style={{color: 'var(--text)'}}>
                 Your Rating
@@ -259,18 +318,18 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
                 {submitting ? (
                   <>
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    Submitting...
+                    {editingReview ? 'Updating...' : 'Submitting...'}
                   </>
                 ) : (
                   <>
-                    <i className="fas fa-paper-plane mr-2"></i>
-                    Submit Review
+                    <i className={`fas ${editingReview ? 'fa-save' : 'fa-paper-plane'} mr-2`}></i>
+                    {editingReview ? 'Update Review' : 'Submit Review'}
                   </>
                 )}
               </button>
               <button
                 type="button"
-                onClick={() => setShowReviewForm(false)}
+                onClick={handleCancelEdit}
                 className="btn-secondary px-6 py-3 rounded-lg font-medium"
               >
                 Cancel
@@ -378,6 +437,37 @@ const ReviewSection = ({ listingId, listingTitle, onReviewSubmit }) => {
                       <i className="fas fa-thumbs-down text-xs sm:text-sm"></i>
                       <span>{review.downvotes || 0}</span>
                     </button>
+                    
+                    {/* Edit/Delete buttons for own reviews */}
+                    {user && review.user?._id === user._id && (
+                      <>
+                        <button
+                          onClick={() => handleEditReview(review)}
+                          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
+                          style={{
+                            background: 'transparent',
+                            color: 'var(--accent)',
+                            border: '1px solid var(--border)'
+                          }}
+                        >
+                          <i className="fas fa-edit text-xs sm:text-sm"></i>
+                          <span className="hidden sm:inline">Edit</span>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteReview(review._id)}
+                          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors hover:opacity-80"
+                          style={{
+                            background: 'transparent',
+                            color: '#dc2626',
+                            border: '1px solid var(--border)'
+                          }}
+                        >
+                          <i className="fas fa-trash text-xs sm:text-sm"></i>
+                          <span className="hidden sm:inline">Delete</span>
+                        </button>
+                      </>
+                    )}
+                    
                     <div className="text-xs sm:text-sm" style={{color: 'var(--subtext)'}}>
                       {review.status === 'pending' && (
                         <span style={{color: '#f59e0b'}}>

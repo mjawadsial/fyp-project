@@ -14,18 +14,6 @@ const addReview = async (req, res) => {
       });
     }
 
-    const inquiry = await Inquiry.findOne({
-      listing: listingId,
-      user: userId
-    });
-
-    if (!inquiry) {
-      return res.status(403).json({
-        success: false,
-        message: 'You must inquire about this listing before leaving a review'
-      });
-    }
-
     if (listing.seller.toString() === userId.toString()) {
       return res.status(403).json({
         success: false,
@@ -102,10 +90,33 @@ const getListingReviews = async (req, res) => {
       status: 'approved'
     });
 
+    // Calculate average rating
+    const mongoose = require('mongoose');
+    const ratingStats = await Review.aggregate([
+      {
+        $match: { 
+          listing: new mongoose.Types.ObjectId(req.params.listingId), 
+          status: 'approved' 
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          averageRating: { $avg: '$rating' },
+          totalReviews: { $sum: 1 }
+        }
+      }
+    ]);
+
+    const averageRating = ratingStats.length > 0 ? ratingStats[0].averageRating : 0;
+    const totalReviews = ratingStats.length > 0 ? ratingStats[0].totalReviews : 0;
+
     res.json({
       success: true,
       data: {
         reviews,
+        averageRating: Math.round(averageRating * 10) / 10,
+        totalReviews,
         pagination: {
           currentPage: parseInt(page),
           totalPages: Math.ceil(total / parseInt(limit)),
@@ -141,6 +152,48 @@ const getUserReviews = async (req, res) => {
   }
 };
 
+const updateReview = async (req, res) => {
+  try {
+    const { rating, comment } = req.body;
+    const review = await Review.findById(req.params.reviewId);
+
+    if (!review) {
+      return res.status(404).json({
+        success: false,
+        message: 'Review not found'
+      });
+    }
+
+    if (review.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to update this review'
+      });
+    }
+
+    review.rating = rating;
+    review.comment = comment;
+    review.status = 'pending'; // Reset to pending for re-approval
+    await review.save();
+
+    const populatedReview = await Review.findById(review._id)
+      .populate('user', 'name avatar')
+      .populate('listing', 'title brand model');
+
+    res.json({
+      success: true,
+      message: 'Review updated successfully. It will be visible after admin re-approval.',
+      data: { review: populatedReview }
+    });
+  } catch (error) {
+    console.error('Update review error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while updating review'
+    });
+  }
+};
+
 const deleteReview = async (req, res) => {
   try {
     const review = await Review.findById(req.params.reviewId);
@@ -160,7 +213,7 @@ const deleteReview = async (req, res) => {
     }
 
     const listingId = review.listing;
-    await review.remove();
+    await Review.findByIdAndDelete(req.params.reviewId);
 
     await Review.calcAverageRating(listingId);
 
@@ -302,6 +355,7 @@ module.exports = {
   addReview,
   getListingReviews,
   getUserReviews,
+  updateReview,
   deleteReview,
   canReviewListing,
   voteOnReview

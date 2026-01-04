@@ -209,59 +209,45 @@ const NewListing = () => {
           : [formData.brand, formData.model, formData.year].filter(Boolean).join(' ')
       };
 
-      const images = {
-        exterior: {},
-        interior: {},
-        dashboard: null
-      };
-
-      for (const [side, file] of Object.entries(exteriorImages)) {
+      // Upload images to Cloudinary first, then use URLs
+      const uploadFormData = new FormData();
+      
+      // Add exterior images
+      Object.entries(exteriorImages).forEach(([side, file]) => {
         if (file) {
-          try {
-            const base64 = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result);
-              reader.onerror = reject;
-              reader.readAsDataURL(file);
-            });
-            images.exterior[side] = base64;
-          } catch (error) {
-            console.error(`Error converting ${side} image:`, error);
-          }
+          uploadFormData.append(side, file);
         }
-      }
+      });
 
-      for (const [side, file] of Object.entries(interiorImages)) {
+      // Add interior images
+      Object.entries(interiorImages).forEach(([side, file]) => {
         if (file) {
-          try {
-            const base64 = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result);
-              reader.onerror = reject;
-              reader.readAsDataURL(file);
-            });
-            images.interior[side] = base64;
-          } catch (error) {
-            console.error(`Error converting ${side} image:`, error);
-          }
+          uploadFormData.append(side, file);
         }
-      }
+      });
 
+      // Add dashboard image
       if (dashboardImage) {
-        try {
-          const base64 = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(dashboardImage);
-          });
-          images.dashboard = { url: base64 };
-        } catch (error) {
-          console.error('Error converting dashboard image:', error);
-        }
+        uploadFormData.append('dashboard', dashboardImage);
       }
 
-      console.log('Generating AI report with data:', carData);
+      // Temporary upload to get Cloudinary URLs
+      const uploadResponse = await axios.post(
+        'http://localhost:5000/api/upload/temp',
+        uploadFormData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        }
+      );
+
+      const images = {
+        exterior: uploadResponse.data.data.exterior || {},
+        interior: uploadResponse.data.data.interior || {},
+        dashboard: uploadResponse.data.data.dashboard || null
+      };
 
       const response = await aiReportService.generateReport(
         carData,
@@ -271,7 +257,6 @@ const NewListing = () => {
         'pre-listing'
       );
 
-      console.log('AI report response:', response);
       setAiReport(response.aiReport);
       setAiReportId(response.reportId);
 
@@ -291,9 +276,9 @@ const NewListing = () => {
         
         if (usageInfo) {
           if (usageInfo.tier === 'free') {
-            message = `You have reached your lifetime limit (5 AI reports total). You will be redirected to the pricing page to upgrade. All your current form data will be lost. Do you want to continue?`;
-          } else if (usageInfo.tier === 'premium') {
-            message = `You have reached your weekly limit (3 AI reports per week). You will be redirected to the pricing page to upgrade. All your current form data will be lost. Do you want to continue?`;
+            message = `You have reached your lifetime limit (1 AI report). You will be redirected to the pricing page to upgrade. All your current form data will be lost. Do you want to continue?`;
+          } else {
+            message = `You have reached your monthly limit. You will be redirected to the pricing page to upgrade. All your current form data will be lost. Do you want to continue?`;
           }
         }
         
@@ -373,36 +358,27 @@ const NewListing = () => {
         formDataToSend.append('aiReportId', aiReportId);
       }
 
-      console.log('Exterior images:', exteriorImages);
       if (exteriorImages.front) {
-        console.log('Adding front image:', exteriorImages.front);
         formDataToSend.append('front', exteriorImages.front);
       }
       if (exteriorImages.back) {
-        console.log('Adding back image:', exteriorImages.back);
         formDataToSend.append('back', exteriorImages.back);
       }
       if (exteriorImages.left) {
-        console.log('Adding left image:', exteriorImages.left);
         formDataToSend.append('left', exteriorImages.left);
       }
       if (exteriorImages.right) {
-        console.log('Adding right image:', exteriorImages.right);
         formDataToSend.append('right', exteriorImages.right);
       }
 
-      console.log('Interior images:', interiorImages);
       if (interiorImages.frontToBack) {
-        console.log('Adding frontToBack image:', interiorImages.frontToBack);
         formDataToSend.append('frontToBack', interiorImages.frontToBack);
       }
       if (interiorImages.backToFront) {
-        console.log('Adding backToFront image:', interiorImages.backToFront);
         formDataToSend.append('backToFront', interiorImages.backToFront);
       }
 
       if (dashboardImage) {
-        console.log('Adding dashboard image:', dashboardImage);
         formDataToSend.append('dashboard', dashboardImage);
       }
 
