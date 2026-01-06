@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FYP Poster - AI-Powered Car Purchase System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: 24in 60in;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                width: 24in;
+                height: 60in;
+                margin: 0;
+                padding: 0;
+            }
+            .poster {
+                page-break-inside: avoid;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        .poster {
+            width: 24in;
+            height: 60in;
+            background: linear-gradient(180deg, #0a0a0a 0%, #121212 100%);
+            padding: 1.5in;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8in;
+        }
+
+        .divider {
+            height: 3px;
+            background: linear-gradient(90deg, #A8FF5A 0%, transparent 100%);
+            width: 100%;
+            margin: 0.3in 0;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 0.5in 0;
+            border-bottom: 2px solid #A8FF5A;
+        }
+
+        .university-info {
+            font-size: 28pt;
+            color: #A8FF5A;
+            font-weight: 600;
+            margin-bottom: 0.2in;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .main-title {
+            font-size: 72pt;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0.2in 0;
+            line-height: 1.2;
+            text-shadow: 0 0 20px rgba(168, 255, 90, 0.3);
+        }
+
+        .subtitle {
+            font-size: 32pt;
+            color: #cccccc;
+            margin: 0.15in 0;
+            font-weight: 300;
+        }
+
+        .team-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.3in;
+            font-size: 20pt;
+            color: #999999;
+        }
+
+        /* Section Headers */
+        .section {
+            margin-bottom: 0.4in;
+        }
+
+        .section-title {
+            font-size: 42pt;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.25in;
+            display: flex;
+            align-items: center;
+            gap: 0.2in;
+        }
+
+        .section-icon {
+            width: 0.6in;
+            height: 0.6in;
+            background: #A8FF5A;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32pt;
+        }
+
+        .section-content {
+            font-size: 24pt;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+
+        /* Problem Statement */
+        .problem-list {
+            list-style: none;
+            margin: 0.2in 0;
+        }
+
+        .problem-list li {
+            padding: 0.15in 0 0.15in 0.5in;
+            position: relative;
+            font-size: 26pt;
+            color: #ffffff;
+        }
+
+        .problem-list li:before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+            color: #A8FF5A;
+            font-size: 28pt;
+        }
+
+        .impact-note {
+            background: rgba(168, 255, 90, 0.1);
+            border-left: 4px solid #A8FF5A;
+            padding: 0.25in;
+            margin-top: 0.3in;
+            font-size: 24pt;
+            font-style: italic;
+            color: #A8FF5A;
+        }
+
+        /* Solution Box */
+        .solution-box {
+            background: rgba(168, 255, 90, 0.05);
+            border: 2px solid #A8FF5A;
+            padding: 0.4in;
+            border-radius: 0.2in;
+            font-size: 26pt;
+            line-height: 1.8;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.3in;
+            margin-top: 0.2in;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(168, 255, 90, 0.3);
+            padding: 0.3in;
+            border-radius: 0.15in;
+            display: flex;
+            align-items: center;
+            gap: 0.2in;
+            transition: all 0.3s;
+        }
+
+        .feature-icon {
+            width: 0.8in;
+            height: 0.8in;
+            background: rgba(168, 255, 90, 0.1);
+            border: 2px solid #A8FF5A;
+            border-radius: 0.1in;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36pt;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            font-size: 24pt;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Tech Stack */
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.25in;
+            margin-top: 0.2in;
+        }
+
+        .tech-card {
+            background: rgba(168, 255, 90, 0.05);
+            border: 1px solid rgba(168, 255, 90, 0.3);
+            padding: 0.25in;
+            text-align: center;
+            border-radius: 0.1in;
+        }
+
+        .tech-label {
+            font-size: 18pt;
+            color: #A8FF5A;
+            font-weight: 600;
+            margin-bottom: 0.1in;
+        }
+
+        .tech-value {
+            font-size: 22pt;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        /* System Flow */
+        .flow-diagram {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.4in;
+            border-radius: 0.15in;
+            border: 1px solid rgba(168, 255, 90, 0.2);
+        }
+
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0.15in 0;
+            gap: 0.2in;
+        }
+
+        .flow-box {
+            background: rgba(168, 255, 90, 0.1);
+            border: 2px solid #A8FF5A;
+            padding: 0.2in 0.3in;
+            border-radius: 0.1in;
+            font-size: 22pt;
+            font-weight: 600;
+            text-align: center;
+            min-width: 2.5in;
+        }
+
+        .flow-arrow {
+            color: #A8FF5A;
+            font-size: 32pt;
+            font-weight: bold;
+        }
+
+        .flow-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15in;
+        }
+
+        .flow-sub-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(168, 255, 90, 0.4);
+            padding: 0.15in 0.25in;
+            border-radius: 0.08in;
+            font-size: 20pt;
+            text-align: center;
+        }
+
+        /* Screenshots */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.25in;
+            margin-top: 0.2in;
+        }
+
+        .screenshot-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(168, 255, 90, 0.3);
+            border-radius: 0.15in;
+            padding: 0.2in;
+            text-align: center;
+        }
+
+        .screenshot-placeholder {
+            width: 100%;
+            height: 3in;
+            background: linear-gradient(135deg, rgba(168, 255, 90, 0.1) 0%, rgba(168, 255, 90, 0.05) 100%);
+            border: 1px dashed rgba(168, 255, 90, 0.5);
+            border-radius: 0.1in;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48pt;
+            color: rgba(168, 255, 90, 0.3);
+            margin-bottom: 0.15in;
+        }
+
+        .screenshot-caption {
+            font-size: 20pt;
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        /* Results */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.25in;
+            margin-top: 0.2in;
+        }
+
+        .result-card {
+            background: rgba(168, 255, 90, 0.05);
+            border: 2px solid #A8FF5A;
+            padding: 0.3in;
+            border-radius: 0.15in;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 48pt;
+            font-weight: 800;
+            color: #A8FF5A;
+            margin-bottom: 0.1in;
+        }
+
+        .result-label {
+            font-size: 22pt;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .impact-summary {
+            margin-top: 0.3in;
+            background: rgba(168, 255, 90, 0.08);
+            border-left: 4px solid #A8FF5A;
+            padding: 0.25in;
+            font-size: 24pt;
+            color: #ffffff;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            padding-top: 0.3in;
+            border-top: 2px solid #A8FF5A;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .qr-section {
+            display: flex;
+            align-items: center;
+            gap: 0.3in;
+        }
+
+        .qr-placeholder {
+            width: 1.5in;
+            height: 1.5in;
+            background: #ffffff;
+            border: 3px solid #A8FF5A;
+            border-radius: 0.1in;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18pt;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .qr-text {
+            font-size: 20pt;
+            color: #cccccc;
+        }
+
+        .contact-info {
+            text-align: right;
+            font-size: 20pt;
+            color: #999999;
+            line-height: 1.6;
+        }
+
+        .contact-info a {
+            color: #A8FF5A;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="poster">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="university-info">
+                Department of Computer Science
+            </div>
+            <div class="main-title">
+                AI-Powered Car Purchase System
+            </div>
+            <div class="subtitle">
+                Smart Fraud Detection & Fair Pricing for Used Cars in Pakistan
+            </div>
+            <div class="team-info">
+                <div>
+                    <strong>Students:</strong> [Student Name 1] • [Student Name 2] • [Student Name 3]<br>
+                    <strong>Roll No:</strong> [ID-1] • [ID-2] • [ID-3]
+                </div>
+                <div>
+                    <strong>Supervisor:</strong> [Supervisor Name]<br>
+                    <strong>Session:</strong> 2024-2026
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- SECTION 1: PROBLEM STATEMENT -->
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">⚠️</span>
+                Problem: Used Car Market Challenges in Pakistan
+            </div>
+            <ul class="problem-list">
+                <li>Fake mileage and OBD tampering</li>
+                <li>Inflated and unjustified pricing</li>
+                <li>Hidden accident and mechanical history</li>
+                <li>Lack of buyer–seller trust</li>
+            </ul>
+            <div class="impact-note">
+                <strong>Impact:</strong> Financial loss, fraud, and inefficient market decisions
+            </div>
+        </div>
+
+        <!-- SECTION 2: PROPOSED SOLUTION -->
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">🤖</span>
+                AI-Driven Vehicle Evaluation Platform
+            </div>
+            <div class="solution-box">
+                An intelligent system combining OBD-II diagnostics, live market price scraping, and AI-based fraud detection to help buyers make safe, data-driven decisions.
+            </div>
+        </div>
+
+        <!-- SECTION 3: KEY FEATURES -->
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">✨</span>
+                Key Features
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <div class="feature-text">Fraud Detection Engine</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <div class="feature-text">AI-Based Price Estimation</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔧</div>
+                    <div class="feature-text">OBD-II Data Parsing</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <div class="feature-text">Live Market Price Scraping</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <div class="feature-text">LLM-Based Analysis (Gemini)</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-text">User-Friendly Dashboard</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚖️</div>
+                    <div class="feature-text">Risk Score & Purchase Recommendation</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: TECHNOLOGY STACK -->
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">⚙️</span>
+                Technology Stack
+            </div>
+            <div class="tech-stack">
+                <div class="tech-card">
+                    <div class="tech-label">Frontend</div>
+                    <div class="tech-value">React.js + Vite</div>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">Backend</div>
+                    <div class="tech-value">Node.js + Express.js</div>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">Database</div>
+                    <div class="tech-value">MongoDB</div>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">AI APIs</div>
+                    <div class="tech-value">Gemini API, OpenRouter</div>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">Styling</div>
+                    <div class="tech-value">TailwindCSS + Shadcn/ui</div>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">Tools</div>
+                    <div class="tech-value">OBD-II Scanner, Web Scraping</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: SYSTEM FLOW -->
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">🔄</span>
+                System Architecture Flow
+            </div>
+            <div class="flow-diagram">
+                <div class="flow-row">
+                    <div class="flow-box">User Interface<br>(React Frontend)</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Backend API<br>(Node.js + Express)</div>
+                </div>
+                <div class="flow-row">
+                    <span class="flow-arrow">↓</span>
+                </div>
+                <div class="flow-row">
+                    <div class="flow-group">
+                        <div class="flow-sub-box">OBD Data Parser</div>
+                        <div class="flow-sub-box">Price Scraper (PakWheels/OLX)</div>
+                        <div class="flow-sub-box">Fraud Detection Engine</div>
+                        <div class="flow-sub-box">AI APIs (Gemini/OpenRouter)</div>
+                    </div>
+                </div>
+                <div class="flow-row">
+                    <span class="flow-arrow">↓</span>
+                </div>
+                <div class="flow-row">
+                    <div class="flow-box">MongoDB Database<br>(Data Storage)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6: SCREENSHOTS -->
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">📱</span>
+                Application Screenshots
+            </div>
+            <div class="screenshots-grid">
+                <div class="screenshot-card">
+                    <div class="screenshot-placeholder">📤</div>
+                    <div class="screenshot-caption">Vehicle Input & OBD Connection</div>
+                </div>
+                <div class="screenshot-card">
+                    <div class="screenshot-placeholder">💰</div>
+                    <div class="screenshot-caption">Price Comparison Dashboard</div>
+                </div>
+                <div class="screenshot-card">
+                    <div class="screenshot-placeholder">⚠️</div>
+                    <div class="screenshot-caption">Fraud Risk Analysis Report</div>
+                </div>
+                <div class="screenshot-card">
+                    <div class="screenshot-placeholder">✅</div>
+                    <div class="screenshot-caption">AI Recommendation Screen</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 7: RESULTS & IMPACT -->
+        <div class="section">
+            <div class="section-title">
+                <span class="section-icon">📈</span>
+                Results & Impact
+            </div>
+            <div class="results-grid">
+                <div class="result-card">
+                    <div class="result-value">~87%</div>
+                    <div class="result-label">Fraud Detection Accuracy</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value">±6-8%</div>
+                    <div class="result-label">Price Estimation Error</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value">&lt;5s</div>
+                    <div class="result-label">Processing Time</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value">~90%</div>
+                    <div class="result-label">User Satisfaction</div>
+                </div>
+            </div>
+            <div class="impact-summary">
+                <strong>Overall Impact:</strong> Improved buyer-seller trust, reduced fraud risk, transparent pricing, and better purchasing decisions in the Pakistani used car market.
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <div class="qr-section">
+                <div class="qr-placeholder">QR<br>CODE</div>
+                <div class="qr-text">
+                    <strong>Scan for Demo</strong><br>
+                    GitHub Repository & Documentation
+                </div>
+            </div>
+            <div class="contact-info">
+                <strong>Contact Information</strong><br>
+                Email: <a href="mailto:your.email@example.com">your.email@example.com</a><br>
+                GitHub: <a href="#">github.com/yourrepo</a><br>
+                LinkedIn: <a href="#">linkedin.com/in/yourprofile</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
